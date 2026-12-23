@@ -29,13 +29,23 @@ const teslaUtility = {
   buyer_only: false,
   upfront: null,
   flexibility_rating: 'high',
-  flexibility_details: 'Set your own backup reserve in the Tesla app and opt out of individual events.',
+  flexibility_details: 'With a Powerwall, you set your own backup reserve in the Tesla app.',
   compatible_batteries: [{ battery_id: 'tesla-powerwall-3', is_recommended: true }],
   last_checked: '2026-12-23',
   verified: true,
 } satisfies Partial<VPP>
 
 const TESLA_VPP = 'https://www.tesla.com/support/energy/virtual-power-plant'
+
+/**
+ * Massachusetts towns with their own electric utility in the NextZero program
+ * (nextzero.org). National Grid and Eversource programs don't apply there.
+ */
+const NEXTZERO_TOWNS = [
+  '01430', '01466', '02478', '02479', '01505', '01011', '01013', '01014', '01020', '01021', '01022', '01742', '01450', '01470', '01471', '02043', '02044', '01040', '01041', '02045', '01938', '02048', '01945', '01612', '01960', '01961', '01541', '01867', '01864', '01887', '01940', '01071', '01545', '01546', '01075', '01564', '01468', '01436', '01438', '01880', '01583',
+]
+/** Other Massachusetts towns with their own electric utility */
+const OTHER_TOWN_UTILITIES = ['02481', '02482', '02184', '02062', '01749', '01460', '01923', '01833', '01834', '01969', '01860', '01949', '01520']
 
 /** New York's state rebate for new batteries. Paid per region until funds run out. */
 const NY_STATE_NOTE =
@@ -50,9 +60,9 @@ export const programs: VPP[] = [
       'Colorado program for people installing a new battery. Pays $100 a year for joining up to 60 three-hour events a year.',
     status: 'open',
     states_available: ['CO'],
-    territory: 'Xcel Energy customers in Colorado installing a new battery',
+    territory: 'Xcel Energy customers in Colorado adding a new battery to solar',
     service_area: { utilities: [15466] },
-    battery_brands_supported: ['Tesla Powerwall', 'Enphase'],
+    battery_brands_supported: ['Tesla Powerwall', 'Enphase', 'SolarEdge'],
     solar_required: true,
     battery_required: true,
     program_model: 'standard',
@@ -67,7 +77,7 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
     ],
     website_url: 'https://www.tesla.com/support/energy/virtual-power-plant/xcel-energy',
     source_url: 'https://www.tesla.com/support/energy/virtual-power-plant/xcel-energy',
@@ -88,7 +98,10 @@ export const programs: VPP[] = [
     states_available: ['MA', 'RI', 'NH'],
     territory:
       'National Grid, Eversource and Cape Light Compact in MA, Rhode Island Energy in RI, Eversource in NH',
-    service_area: { utilities: [11804, 54913, 13206, 13214, 15472] },
+    service_area: {
+      utilities: [11804, 54913, 13206, 13214, 15472],
+      except_zips: [...NEXTZERO_TOWNS, ...OTHER_TOWN_UTILITIES],
+    },
     battery_brands_supported: ['Tesla Powerwall', 'Enphase', 'Sonnen', 'SolarEdge', 'Generac', 'Franklin'],
     solar_required: false,
     battery_required: true,
@@ -113,10 +126,10 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
       { battery_id: 'sonnen-core-plus', is_recommended: false },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
-      { battery_id: 'generac-pwrcell', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
+      { battery_id: 'generac-pwrcell-2', is_recommended: false },
     ],
     website_url:
       'https://www.nationalgrid.com/us/ma/electric/home/ways-to-save/energy-saving-programs/connectedsolutions/battery-program',
@@ -138,8 +151,7 @@ export const programs: VPP[] = [
     status: 'open',
     states_available: ['CT'],
     territory: 'Eversource and United Illuminating customers in Connecticut',
-    // Brands carried over from the old combined entry. Only Tesla was confirmed.
-    battery_brands_supported: ['Tesla Powerwall', 'Enphase', 'Sonnen', 'SolarEdge', 'Generac', 'Franklin'],
+    battery_brands_supported: ['Tesla Powerwall', 'Enphase', 'SolarEdge', 'Generac', 'Franklin'],
     service_area: { utilities: [4176, 19497] },
     solar_required: false,
     battery_required: true,
@@ -155,16 +167,16 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
-      { battery_id: 'sonnen-core-plus', is_recommended: false },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
-      { battery_id: 'generac-pwrcell', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
+      { battery_id: 'generac-pwrcell-2', is_recommended: false },
     ],
     website_url: 'https://www.tesla.com/support/energy/virtual-power-plant/ess-ct',
     source_url: 'https://www.tesla.com/support/energy/virtual-power-plant/ess-ct',
     last_checked: '2026-12-23',
     verified: true,
     other_amounts: [30, 130],
+    brands_incomplete: true,
   },
   {
     id: 'tesla-smud',
@@ -221,8 +233,8 @@ export const programs: VPP[] = [
     last_checked: '2026-12-23',
     verified: true,
     time_limit: {
-      text: 'State pilot, runs through 2027',
-      extension: 'an extension to 2029 has been reported, but we couldn’t confirm it',
+      text: 'State pilot, approved through 2029',
+      extension: 'terms can change from 2028',
     },
     other_amounts: [2],
   },
@@ -247,7 +259,7 @@ export const programs: VPP[] = [
     flexibility_details: 'Fixed 20% backup reserve during events. Opt out of CalReady anytime by email.',
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
     ],
     website_url: 'https://www.sunrun.com/calready',
     source_url: 'https://www.sunrun.com/calready',
@@ -276,6 +288,7 @@ export const programs: VPP[] = [
     flexibility_details: 'Always keeps at least a 20% backup reserve.',
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: 'https://www.havenenergy.com',
     source_url: 'https://www.havenenergy.com',
@@ -446,9 +459,7 @@ export const programs: VPP[] = [
     ongoing: null,
     flexibility_rating: 'medium',
     flexibility_details: 'Adjustable backup reserve. Can opt out of events via app.',
-    compatible_batteries: [
-      { battery_id: 'tesla-powerwall-3', is_recommended: true },
-    ],
+    compatible_batteries: [],
     website_url: 'https://www.nrg.com',
     source_url: 'https://renewhome.com/resources/partner-profiles/nrg',
     last_checked: '2026-12-23',
@@ -478,8 +489,8 @@ export const programs: VPP[] = [
       'Ten-year enrollment, and leaving early can cost you. Powerwall owners can set a reserve and opt out of events.',
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: 'https://greenmountainpower.com/rebates-programs/home-energy-storage/bring-your-own-device/',
     source_url: 'https://greenmountainpower.com/rebates-programs/home-energy-storage/bring-your-own-device/',
@@ -511,7 +522,9 @@ export const programs: VPP[] = [
     flexibility_details: 'The program sets your backup reserve (10% for Powerwall) and calls events without notice.',
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
-      { battery_id: 'sonnen-core-plus', is_recommended: true },
+      { battery_id: 'sonnen-core-plus', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: 'https://www.rockymountainpower.net/savings-energy-choices/wattsmart-battery-program.html',
     source_url: 'https://www.rockymountainpower.net/savings-energy-choices/wattsmart-battery-program.html',
@@ -529,7 +542,7 @@ export const programs: VPP[] = [
     states_available: ['VA'],
     territory: 'Dominion Energy customers in Virginia',
     service_area: { utilities: [19876] },
-    battery_brands_supported: ['Tesla Powerwall', 'Enphase', 'Sonnen', 'SolarEdge', 'Generac', 'Franklin'],
+    battery_brands_supported: [],
     solar_required: false,
     battery_required: true,
     program_model: 'standard',
@@ -580,7 +593,7 @@ export const programs: VPP[] = [
     states_available: ['PR'],
     territory: 'LUMA net metering customers with solar and a battery',
     service_area: 'statewide',
-    battery_brands_supported: ['Tesla Powerwall', 'Enphase', 'Sonnen'],
+    battery_brands_supported: ['Enphase', 'Sonnen'],
     solar_required: true,
     ongoing: null,
     time_limit: {
@@ -590,14 +603,17 @@ export const programs: VPP[] = [
     flexibility_rating: 'medium',
     flexibility_details: 'Rules depend on the company you join through. You can opt out.',
     compatible_batteries: [
-      { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: true },
       { battery_id: 'sonnen-core-plus', is_recommended: false },
     ],
     website_url: 'https://lumapr.com/battery-demand-response/?lang=en',
     source_url: 'https://energia.pr.gov/wp-content/uploads/sites/7/2026/03/20260302-MI20220001-3Year-Plan.pdf',
     other_amounts: [1.25, 300],
+    example_battery: {
+      label: 'an Enphase battery',
+      spec: { capacityKwh: 10, powerKw: 7.08, units: 1 },
+    },
   },
   {
     ...teslaUtility,
@@ -636,7 +652,10 @@ export const programs: VPP[] = [
       'sonnen’s own program for Massachusetts. Pays quarterly on top of what you earn from ConnectedSolutions.',
     states_available: ['MA'],
     territory: 'sonnen owners served by National Grid, Eversource or Cape Light Compact in Massachusetts',
-    service_area: { utilities: [11804, 54913, 13206] },
+    service_area: {
+      utilities: [11804, 54913, 13206],
+      except_zips: [...NEXTZERO_TOWNS, ...OTHER_TOWN_UTILITIES],
+    },
     battery_brands_supported: ['Sonnen'],
     brands_incomplete: false,
     solar_required: true,
@@ -693,8 +712,8 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: `${TESLA_VPP}/aps`,
     source_url: `${TESLA_VPP}/aps`,
@@ -716,7 +735,7 @@ export const programs: VPP[] = [
     },
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     extra_note: 'SRP only counts power above what your battery normally delivers.',
     website_url: `${TESLA_VPP}/srp`,
@@ -737,7 +756,7 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
     ],
     extra_note: 'If your rate plan has demand charges, ask TEP first whether joining makes sense.',
     website_url: `${TESLA_VPP}/tucsonelectric`,
@@ -749,7 +768,7 @@ export const programs: VPP[] = [
     name: 'Ava SmartHome Battery',
     provider: 'Ava Community Energy',
     description:
-      'East Bay program that pays monthly for a fixed share of your battery. Up to 80 events a year.',
+      'East Bay program that pays for a fixed share of your battery. Up to 80 events a year.',
     states_available: ['CA'],
     territory: 'Ava Community Energy customers with a battery up to five years old',
     service_area: {
@@ -813,6 +832,8 @@ export const programs: VPP[] = [
     website_url: `${TESLA_VPP}/sjce-bess`,
     source_url: `${TESLA_VPP}/sjce-bess`,
     other_amounts: [8],
+    flexibility_rating: 'medium',
+    flexibility_details: 'Your battery never goes below 20%.',
   },
   {
     ...teslaUtility,
@@ -829,6 +850,8 @@ export const programs: VPP[] = [
     website_url: `${TESLA_VPP}/pge-share`,
     source_url: `${TESLA_VPP}/pge-share`,
     other_amounts: [140],
+    flexibility_rating: 'medium',
+    flexibility_details: 'Up to 62 events a year. Ask PG&E how the backup reserve works.',
   },
   {
     ...teslaUtility,
@@ -852,8 +875,8 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: 'https://www.holycross.com/member-programs/powerplus',
     source_url: 'https://www.holycross.com/member-programs/powerplus',
@@ -986,7 +1009,7 @@ export const programs: VPP[] = [
     service_area: { utilities: [9417, 20856] },
     upfront: { basis: 'per_kwh', rate: { low: 100, high: 100 } },
     ongoing: { basis: 'per_battery', low: 150, high: 150 },
-    extra_note: 'Yearly figure is Alliant’s estimate for one Powerwall 3.',
+    extra_note: 'Yearly figure is Tesla’s estimate for one Powerwall 3.',
     buyer_note: '$100 per kWh when you enroll.',
     website_url: `${TESLA_VPP}/alliant`,
     source_url: `${TESLA_VPP}/alliant`,
@@ -1014,22 +1037,25 @@ export const programs: VPP[] = [
     name: 'NextZero Connected Homes',
     provider: 'MMWEC',
     description:
-      'Program for Massachusetts towns with their own electric utility. Pays $90 a quarter per Powerwall.',
+      'Program for Massachusetts towns with their own electric utility. Pays $90 a quarter per battery.',
     states_available: ['MA'],
-    territory: 'Municipal electric customers in Chicopee, Marblehead, Shrewsbury, Sterling, Templeton, Wakefield and West Boylston',
-    service_area: {
-      // Chicopee, Marblehead, Shrewsbury, Sterling, Templeton, Wakefield, West Boylston
-      zips: ['01013', '01014', '01020', '01021', '01022', '01945', '01545', '01546', '01564', '01468', '01436', '01438', '01880', '01583'],
-    },
+    battery_brands_supported: ['Tesla Powerwall', 'Franklin', 'Duracell', 'Emporia'],
+    brands_incomplete: false,
+    territory: 'Customers of town electric utilities in the NextZero program, such as Chicopee, Concord, Holyoke, Peabody, Reading and Shrewsbury',
+    service_area: { zips: NEXTZERO_TOWNS },
     upfront: { basis: 'per_kwh', rate: { low: 0, high: 100 }, cap: 2000 },
     ongoing: { basis: 'per_battery', low: 360, high: 360 },
     time_limit: {
       text: 'Ten-year program',
     },
-    extra_note: 'Concord Light customers are paid for one battery only.',
+    extra_note: 'Concord customers are paid for one battery only.',
     buyer_note: 'The payment for a new battery depends on your town’s utility.',
     website_url: `${TESLA_VPP}/MMWEC`,
     source_url: `${TESLA_VPP}/MMWEC`,
+    compatible_batteries: [
+      { battery_id: 'tesla-powerwall-3', is_recommended: true },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
+    ],
   },
   {
     ...teslaUtility,
@@ -1094,8 +1120,8 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: `${TESLA_VPP}/connectedsolutions-nationalgrid-ny`,
     source_url: `${TESLA_VPP}/connectedsolutions-nationalgrid-ny`,
@@ -1134,7 +1160,7 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
     ],
     website_url: `${TESLA_VPP}/psegli`,
     source_url: `${TESLA_VPP}/psegli`,
@@ -1206,10 +1232,10 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
       { battery_id: 'sonnen-core-plus', is_recommended: false },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
-      { battery_id: 'generac-pwrcell', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
+      { battery_id: 'generac-pwrcell-2', is_recommended: false },
     ],
     website_url: `${TESLA_VPP}/pge-smart-battery-pilot`,
     source_url: `${TESLA_VPP}/pge-smart-battery-pilot`,
@@ -1235,6 +1261,8 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'sonnen-core-plus', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: 'https://www.pacificpower.net/savings-energy-choices/wattsmart-battery-program.html',
     source_url: 'https://www.pacificpower.net/savings-energy-choices/wattsmart-battery-program.html',
@@ -1259,8 +1287,8 @@ export const programs: VPP[] = [
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
-      { battery_id: 'enphase-iq-10t', is_recommended: false },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
+      { battery_id: 'enphase-iq-10c', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: 'https://www.pse.com/en/rebates/PSE-flex/flex-batteries',
     source_url: 'https://www.pse.com/en/rebates/PSE-flex/flex-batteries',
@@ -1282,7 +1310,7 @@ export const programs: VPP[] = [
     buyer_note: 'The $500 is for the first 1,500 customers and needs a three-year commitment.',
     compatible_batteries: [
       { battery_id: 'tesla-powerwall-3', is_recommended: true },
-      { battery_id: 'franklinwh-apower', is_recommended: false },
+      { battery_id: 'franklinwh-apower-2', is_recommended: false },
     ],
     website_url: `${TESLA_VPP}/AustinEnergy`,
     source_url: `${TESLA_VPP}/AustinEnergy`,
@@ -1342,15 +1370,72 @@ export const programs: VPP[] = [
     flexibility_rating: 'medium',
     flexibility_details: 'Runs through the Enphase app. Leased batteries don’t qualify.',
     compatible_batteries: [
-      { battery_id: 'enphase-iq-10t', is_recommended: true },
+      { battery_id: 'enphase-iq-10c', is_recommended: true },
       { battery_id: 'enphase-iq-5p', is_recommended: false },
     ],
     example_battery: {
       label: 'an Enphase battery',
-      spec: { capacityKwh: 10, powerKw: 3.84, units: 1 },
+      spec: { capacityKwh: 10, powerKw: 7.08, units: 1 },
     },
     website_url: 'https://www.txu.com/campaigns/battery-rewards',
     source_url: 'https://www.txu.com/campaigns/battery-rewards',
+  },
+  {
+    ...teslaUtility,
+    id: 'octopus-intelligent-battery',
+    name: 'Intelligent Octopus for Home Batteries',
+    provider: 'Octopus Energy',
+    description:
+      'For Octopus Energy electricity customers in Texas with an Enphase or SolarEdge battery. Pays a fixed $4 per kWh of battery size each month, however often the battery is used.',
+    states_available: ['TX'],
+    territory: 'Octopus Energy customers in Texas areas with a choice of electricity company',
+    service_area: { utilities: [TEXAS_CHOICE] },
+    battery_brands_supported: ['Enphase', 'SolarEdge'],
+    brands_incomplete: false,
+    ongoing: { basis: 'per_kwh', rate: { low: 48, high: 48 } },
+    extra_note: 'You aren’t paid separately for energy sent to the grid. Other battery brands can join a waitlist.',
+    flexibility_rating: 'medium',
+    flexibility_details:
+      'Octopus controls the battery but never takes it below 20%. You can opt out any time, which ends the credit.',
+    compatible_batteries: [
+      { battery_id: 'enphase-iq-10c', is_recommended: true },
+      { battery_id: 'enphase-iq-5p', is_recommended: false },
+    ],
+    example_battery: {
+      label: 'a 10 kWh Enphase battery',
+      spec: { capacityKwh: 10, powerKw: 7.08, units: 1 },
+    },
+    website_url: 'https://octopusenergy.com/intelligent-octopus-for-home-batteries',
+    source_url: 'https://octopusenergy.com/intelligent-octopus-for-home-batteries',
+  },
+  {
+    ...teslaUtility,
+    id: 'octopus-powerstore',
+    name: 'Octopus PowerStore',
+    provider: 'Octopus Energy / Lunar Energy',
+    description:
+      'Octopus installs a 30 kWh Lunar battery at no cost up front and uses it to support the grid. You get backup power and a fixed energy rate for 36 months rather than VPP payments.',
+    states_available: ['TX'],
+    territory: 'Homeowners in the Houston and Dallas areas',
+    service_area: {
+      utilities: [TEXAS_CHOICE],
+      // Everything outside the Houston and Dallas areas
+      except_zips: ['755', '756', '757', '758', '759', '763', '764', '765', '766', '767', '768', '769', '776', '777', '778', '779', '78', '79'],
+    },
+    battery_brands_supported: ['Lunar Energy (provided)'],
+    brands_incomplete: false,
+    battery_required: false,
+    program_model: 'install',
+    ongoing: null,
+    customer_cost: '$45/month for the battery + about 14¢/kWh for electricity, delivery included',
+    extra_note:
+      'You can buy the battery later. Leaving early can cost up to $1,300.',
+    flexibility_rating: 'low',
+    flexibility_details: 'Octopus manages the battery.',
+    compatible_batteries: [],
+    other_amounts: [1300],
+    website_url: 'https://octopusenergy.com/lunar-x-octopus-energy',
+    source_url: 'https://octopusenergy.com/lunar-x-octopus-energy',
   },
   {
     ...teslaUtility,
@@ -1373,6 +1458,8 @@ export const programs: VPP[] = [
     website_url: 'https://www.cesa.org/projects/energy-storage-policy-for-states/virtual-power-plant-programs-summary-table/',
     source_url: 'https://www.cesa.org/projects/energy-storage-policy-for-states/virtual-power-plant-programs-summary-table/',
     other_amounts: [300],
+    battery_brands_supported: [],
+    brands_incomplete: false,
   },
   {
     ...teslaUtility,
@@ -1393,5 +1480,7 @@ export const programs: VPP[] = [
     verified: false,
     website_url: 'https://www.cesa.org/projects/energy-storage-policy-for-states/virtual-power-plant-programs-summary-table/',
     source_url: 'https://www.cesa.org/projects/energy-storage-policy-for-states/virtual-power-plant-programs-summary-table/',
+    battery_brands_supported: [],
+    brands_incomplete: false,
   },
 ]

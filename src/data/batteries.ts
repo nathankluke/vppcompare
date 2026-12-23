@@ -1,7 +1,9 @@
 // =============================================================================
 // Battery Data — edit this file to update battery prices and specs
 // =============================================================================
-// Prices are researched estimates from February 2026, before any rebate.
+// Prices are typical installed prices for one battery, checked December 23, 2026
+// against EnergySage, Solar.com and installer guides, before any rebate. They
+// vary a lot by region, so treat them as a starting point.
 // The 30% federal tax credit ended for spending after 31 December 2025, so it
 // must not be subtracted anywhere.
 // =============================================================================
@@ -15,11 +17,10 @@ export const batteries: Battery[] = [
     manufacturer: 'Tesla',
     capacity_kwh: 13.5,
     power_kw: 11.5,
-    price_installed_low: 11500,
-    price_installed: 15400,
+    price_installed_low: 13000,
+    price_installed: 17500,
     is_modular: false,
     notes: 'Most widely supported by VPP programs.',
-    product_url: 'https://www.tesla.com/powerwall',
   },
   {
     id: 'enphase-iq-5p',
@@ -27,59 +28,54 @@ export const batteries: Battery[] = [
     manufacturer: 'Enphase',
     capacity_kwh: 5,
     power_kw: 3.84,
-    price_installed_low: 5500,
-    price_installed: 7500,
+    price_installed_low: 7500,
+    price_installed: 8500,
     is_modular: true,
     notes: 'Modular and stackable. Great for smaller homes.',
-    product_url: 'https://enphase.com/homeowners/home-battery',
   },
   {
-    id: 'enphase-iq-10t',
-    name: 'Enphase IQ 10T',
+    id: 'enphase-iq-10c',
+    name: 'Enphase IQ 10C',
     manufacturer: 'Enphase',
     capacity_kwh: 10,
-    power_kw: 3.84,
-    price_installed_low: 7800,
-    price_installed: 10000,
+    power_kw: 7.08,
+    price_installed_low: 13000,
+    price_installed: 18000,
     is_modular: true,
-    notes: 'Modular. Good mid-range capacity.',
-    product_url: 'https://enphase.com/homeowners/home-battery',
+    notes: 'Modular. Replaces the older IQ 10T.',
   },
   {
     id: 'sonnen-core-plus',
-    name: 'Sonnen Core+',
+    name: 'Sonnen Core+ 10',
     manufacturer: 'Sonnen',
     capacity_kwh: 10,
     power_kw: 4.8,
     price_installed_low: 12000,
-    price_installed: 16000,
+    price_installed: 18000,
     is_modular: false,
     notes: 'Premium German engineering. Long warranty.',
-    product_url: 'https://sonnenusa.com',
   },
   {
-    id: 'franklinwh-apower',
-    name: 'FranklinWH aPower',
+    id: 'franklinwh-apower-2',
+    name: 'FranklinWH aPower 2',
     manufacturer: 'FranklinWH',
-    capacity_kwh: 13.6,
-    power_kw: 5,
-    price_installed_low: 14000,
-    price_installed: 17750,
+    capacity_kwh: 15,
+    power_kw: 10,
+    price_installed_low: 15000,
+    price_installed: 20000,
     is_modular: false,
-    notes: 'Smart whole-home management.',
-    product_url: 'https://www.franklinwh.com',
+    notes: 'Price includes the required aGate controller.',
   },
   {
-    id: 'generac-pwrcell',
-    name: 'Generac PWRcell',
+    id: 'generac-pwrcell-2',
+    name: 'Generac PWRcell 2',
     manufacturer: 'Generac',
     capacity_kwh: 9,
-    power_kw: 3.4, // Listings range from 3.4 to 4.5 kW. The lower one is used.
-    price_installed_low: 12000,
-    price_installed: 18000,
+    power_kw: 5.2,
+    price_installed_low: 17000,
+    price_installed: 21000,
     is_modular: true,
-    notes: 'Modular system. Strong installer network.',
-    product_url: 'https://www.generac.com/for-homeowners/clean-energy/pwrcell',
+    notes: 'Each added 3 kWh module costs less than the first cabinet.',
   },
 ]
 
@@ -110,12 +106,21 @@ export const OWNER_BATTERIES: { label: string; sizes: BatterySize[] }[] = [
   { label: 'SolarEdge', sizes: stack(9.7, 5, 3) },
   {
     // One cabinet holds 3 to 6 modules of 3 kWh
-    label: 'Generac',
+    label: 'Generac PWRcell (original)',
     sizes: [
       { kwh: 9, kw: 3.4, units: 1 },
       { kwh: 12, kw: 4.5, units: 1 },
       { kwh: 15, kw: 5.6, units: 1 },
       { kwh: 18, kw: 6.7, units: 1 },
+    ],
+  },
+  {
+    label: 'Generac PWRcell 2',
+    sizes: [
+      { kwh: 9, kw: 5.2, units: 1 },
+      { kwh: 12, kw: 7, units: 1 },
+      { kwh: 15, kw: 8.7, units: 1 },
+      { kwh: 18, kw: 10.5, units: 1 },
     ],
   },
   { label: 'Franklin aPower (original)', sizes: stack(13.6, 5, 4) },

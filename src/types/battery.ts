@@ -13,7 +13,6 @@ export interface Battery {
   price_installed: number // USD, high-end quote
   is_modular: boolean
   notes: string | null
-  product_url: string
 }
 
 /** The battery details the earnings maths needs. */

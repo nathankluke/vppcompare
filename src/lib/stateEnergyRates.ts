@@ -8,9 +8,10 @@
 // they store that energy and use it at night, avoiding buying from the grid
 // at the full retail rate (15-40 cents/kWh). The savings = the spread.
 //
-// Data sources (2025):
-//   - EIA Electric Power Monthly (retail rates)
-//   - State PUC filings (export/net metering rates)
+// Data sources:
+//   - Retail rates: EIA Electric Power Monthly, Table 5.6.B, January to October 2026
+//   - Export rates: state filings from 2025. Where credits follow the retail price,
+//     they were moved in line with the 2026 retail rate
 //   - Utility TOU rate schedules
 //
 // Self-consumption model:
@@ -41,7 +42,7 @@ export const STATE_ENERGY_RATES: Record<string, StateEnergyRate> = {
   // --- States with VPP programs ---
   CA: {
     state: 'CA',
-    retailRate: 0.3375,
+    retailRate: 0.324,
     exportRate: 0.05,        // NEM 3.0 avoided cost avg ~4-8¢, using 5¢ midpoint
     hasTOU: true,
     touPeakRate: 0.50,       // 4-9 PM summer peak can hit 50-74¢
@@ -50,57 +51,57 @@ export const STATE_ENERGY_RATES: Record<string, StateEnergyRate> = {
   },
   TX: {
     state: 'TX',
-    retailRate: 0.145,
+    retailRate: 0.1603,
     exportRate: 0.05,        // Wholesale buyback avg 3-6¢, some REPs up to 10¢
     hasTOU: false,
     notes: 'No statewide net metering. Solar buyback at wholesale rates.',
   },
   MA: {
     state: 'MA',
-    retailRate: 0.315,
-    exportRate: 0.26,        // Near retail for ≤25kW systems (reduced for excess)
+    retailRate: 0.3033,
+    exportRate: 0.25,        // Near retail for ≤25kW systems (reduced for excess)
     hasTOU: false,
     notes: 'Strong net metering at near-retail rate for systems ≤25 kW.',
   },
   CT: {
     state: 'CT',
-    retailRate: 0.303,
-    exportRate: 0.288,       // Netting tariff at retail rate
+    retailRate: 0.2727,
+    exportRate: 0.259,       // Netting tariff at retail rate
     hasTOU: false,
     notes: 'RRES Netting Tariff credits at retail rate.',
   },
   RI: {
     state: 'RI',
-    retailRate: 0.285,
-    exportRate: 0.265,       // Near retail net metering
+    retailRate: 0.2954,
+    exportRate: 0.275,       // Near retail net metering
     hasTOU: false,
     notes: 'Net metering at near-retail rate.',
   },
   VT: {
     state: 'VT',
-    retailRate: 0.215,
-    exportRate: 0.17,        // Slightly below retail
+    retailRate: 0.2417,
+    exportRate: 0.191,        // Slightly below retail
     hasTOU: false,
     notes: 'Net metering with blended rate.',
   },
   NH: {
     state: 'NH',
-    retailRate: 0.245,
-    exportRate: 0.12,        // Export at avoided cost, well below retail
+    retailRate: 0.2728,
+    exportRate: 0.134,        // Export at avoided cost, well below retail
     hasTOU: false,
     notes: 'Net metering at default energy rate (supply portion only).',
   },
   ME: {
     state: 'ME',
-    retailRate: 0.225,
+    retailRate: 0.3034,
     exportRate: 0.10,        // Net billing at avoided cost
     hasTOU: false,
     notes: 'Transitioning to net billing. Export below retail.',
   },
   NY: {
     state: 'NY',
-    retailRate: 0.24,
-    exportRate: 0.20,        // Retail net metering (with CBC charge)
+    retailRate: 0.2912,
+    exportRate: 0.243,        // Retail net metering (with CBC charge)
     hasTOU: true,
     touPeakRate: 0.35,
     touOffPeakRate: 0.15,
@@ -108,28 +109,28 @@ export const STATE_ENERGY_RATES: Record<string, StateEnergyRate> = {
   },
   MD: {
     state: 'MD',
-    retailRate: 0.175,
-    exportRate: 0.165,       // Full retail net metering (A-rated state)
+    retailRate: 0.214,
+    exportRate: 0.202,       // Full retail net metering (A-rated state)
     hasTOU: false,
     notes: 'Full retail net metering. One of the best NEM states.',
   },
   VA: {
     state: 'VA',
-    retailRate: 0.155,
-    exportRate: 0.13,        // Near retail, but under threat from APCo proposal
+    retailRate: 0.1709,
+    exportRate: 0.143,        // Near retail, but under threat from APCo proposal
     hasTOU: false,
     notes: 'Net metering near retail. APCo proposing 70% reduction.',
   },
   CO: {
     state: 'CO',
-    retailRate: 0.165,
-    exportRate: 0.14,        // Retail net metering (A-rated), Xcel pushback
+    retailRate: 0.1693,
+    exportRate: 0.144,        // Retail net metering (A-rated), Xcel pushback
     hasTOU: false,
     notes: 'Retail net metering. Utilities pushing for reduction.',
   },
   AZ: {
     state: 'AZ',
-    retailRate: 0.152,
+    retailRate: 0.1532,
     exportRate: 0.065,       // APS net billing ~6.85¢, declining
     hasTOU: true,
     touPeakRate: 0.25,
@@ -138,7 +139,7 @@ export const STATE_ENERGY_RATES: Record<string, StateEnergyRate> = {
   },
   HI: {
     state: 'HI',
-    retailRate: 0.402,
+    retailRate: 0.4697,
     exportRate: 0.10,        // CGS Plus / Smart Export, well below retail
     hasTOU: false,
     notes: 'Highest retail rate. Export at avoided cost, far below retail.',
@@ -147,42 +148,42 @@ export const STATE_ENERGY_RATES: Record<string, StateEnergyRate> = {
   // --- Additional states (for broader coverage) ---
   FL: {
     state: 'FL',
-    retailRate: 0.154,
-    exportRate: 0.13,
+    retailRate: 0.1526,
+    exportRate: 0.129,
     hasTOU: false,
     notes: 'Net metering at retail. FPL serves most of the state.',
   },
   NJ: {
     state: 'NJ',
-    retailRate: 0.195,
-    exportRate: 0.18,
+    retailRate: 0.2409,
+    exportRate: 0.222,
     hasTOU: false,
     notes: 'Net metering at retail rate.',
   },
   PA: {
     state: 'PA',
-    retailRate: 0.175,
-    exportRate: 0.06,        // Price-to-compare rate (supply only)
+    retailRate: 0.2131,
+    exportRate: 0.073,        // Price-to-compare rate (supply only)
     hasTOU: false,
     notes: 'Net metering at price-to-compare (supply portion only).',
   },
   IL: {
     state: 'IL',
-    retailRate: 0.181,
-    exportRate: 0.07,        // Supply rate only for net metering
+    retailRate: 0.1928,
+    exportRate: 0.075,        // Supply rate only for net metering
     hasTOU: false,
     notes: 'Net metering at supply rate. ComEd territory.',
   },
   GA: {
     state: 'GA',
-    retailRate: 0.145,
+    retailRate: 0.1554,
     exportRate: 0.04,        // Georgia Power avoided cost
     hasTOU: false,
     notes: 'No true net metering. Georgia Power pays avoided cost.',
   },
   NC: {
     state: 'NC',
-    retailRate: 0.14,
+    retailRate: 0.1514,
     exportRate: 0.05,        // Net metering being phased out by Duke Energy
     hasTOU: false,
     notes: 'Net metering at avoided cost. Duke Energy territory.',

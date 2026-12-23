@@ -125,6 +125,10 @@ export default function PrivacyPolicyPage() {
               or opening a program&apos;s website. When you search by zip code, we
               count your state, not your zip code.
             </p>
+            <p className="mt-3">
+              Cookies are delicious, but they belong in the kitchen, not on our
+              website.
+            </p>
           </section>
 
           {/* 5 */}

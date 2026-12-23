@@ -99,6 +99,7 @@ test('sonnen Massachusetts matches $600–$900 for 20 kWh', () => {
   const ma = program('sonnenconnect-massachusetts')
   assert.deepEqual(yearlyEarnings(ma, exampleBattery(ma).spec), { low: 600, high: 900 })
   assert.equal(formatMoney({ low: 0, high: 720 }), 'Up to $720')
+  assert.deepEqual(yearlyEarnings(program('octopus-intelligent-battery'), powerwalls(1)), exactly(648)) // Octopus table, 13.5 kWh
 })
 
 test('average counts each open program with published pay once', () => {
@@ -145,9 +146,11 @@ test('a zip code only shows programs for the utility that serves it', () => {
     78205: [], // San Antonio city utility
     78701: ['austin-energy-power-partner'],
     '01013': ['mmwec-connected-homes'], // Chicopee
+    '01742': ['mmwec-connected-homes'], // Concord has its own utility
     '01001': ['connectedsolutions', 'sonnenconnect-massachusetts'], // missing from the source
     '00907': ['luma-cbes', 'sonnenconnect-puerto-rico'],
-    77002: ['tesla-electric-ercot', 'base-power', 'solrite-sonnen', 'nrg-renew-home', 'txu-battery-rewards'], // Houston
+    77002: ['tesla-electric-ercot', 'base-power', 'solrite-sonnen', 'nrg-renew-home', 'txu-battery-rewards', 'octopus-intelligent-battery', 'octopus-powerstore'], // Houston
+    78401: ['tesla-electric-ercot', 'base-power', 'solrite-sonnen', 'nrg-renew-home', 'txu-battery-rewards', 'octopus-intelligent-battery'], // Corpus Christi
   }
   for (const [zip, expected] of Object.entries(cases)) {
     assert.deepEqual(idsFor(zip).sort(), [...expected].sort(), zip)
@@ -171,11 +174,11 @@ test('every program can be found from at least one zip, and its utilities have n
 test('payback uses no tax credit and runs from best to worst case', () => {
   const pw3 = battery('tesla-powerwall-3')
   const { netCost, years } = estimatePayback(pw3, exactly(1000), { low: 500, high: 1000 })
-  assert.deepEqual(netCost, { low: 10500, high: 14400 })
-  assert.equal(formatYears(years), '11 to 15+ years')
+  assert.deepEqual(netCost, { low: pw3.price_installed_low - 1000, high: pw3.price_installed - 1000 })
+  assert.equal(formatYears(years), '12 to 15+ years')
   assert.equal(estimatePayback(pw3, null, null).years, null)
   // "Up to" pay can be zero, so the worst case never pays back
-  assert.equal(formatYears(estimatePayback(pw3, null, { low: 0, high: 1150 }).years), '10 to 15+ years')
+  assert.equal(formatYears(estimatePayback(pw3, null, { low: 0, high: 1300 }).years), '10 to 15+ years')
 })
 
 test('closed and upcoming programs never show money', () => {
