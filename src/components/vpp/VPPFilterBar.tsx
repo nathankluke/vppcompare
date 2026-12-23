@@ -15,6 +15,8 @@
 
 import { useState, useMemo } from 'react'
 import { VPP } from '@/types/vpp'
+import { REFERENCE_BATTERY, upfrontPayment } from '@/lib/earnings'
+import { sortByValue } from '@/lib/programs'
 import VPPCard from './VPPCard'
 import VPPTable from './VPPTable'
 import ViewToggle from '@/components/ui/ViewToggle'
@@ -28,7 +30,7 @@ export default function VPPFilterBar({ vpps }: VPPFilterBarProps) {
   // State — tracks the user's current filter/sort/view choices
   // -------------------------------------------------------
   const [selectedState, setSelectedState] = useState('All States')
-  const [sortBy, setSortBy] = useState('feed_in_rate')
+  const [sortBy, setSortBy] = useState('yearly')
   const [view, setView] = useState<'card' | 'table'>('card')
 
   // -------------------------------------------------------
@@ -58,22 +60,20 @@ export default function VPPFilterBar({ vpps }: VPPFilterBarProps) {
     }
 
     // Step 2: Sort
-    result = [...result].sort((a, b) => {
-      switch (sortBy) {
-        case 'feed_in_rate':
-          // Highest feed-in rate first (nulls go to the end)
-          return (b.feed_in_rate ?? 0) - (a.feed_in_rate ?? 0)
-        case 'signup_bonus':
-          // Highest signup bonus first (nulls go to the end)
-          return (b.signup_bonus ?? 0) - (a.signup_bonus ?? 0)
-        case 'name':
-          return a.name.localeCompare(b.name)
-        case 'provider':
-          return a.provider.localeCompare(b.provider)
-        default:
-          return 0
-      }
-    })
+    // sortByValue gives best yearly pay first, with closed programs last
+    result = sortByValue(result, undefined, selectedState)
+    switch (sortBy) {
+      case 'upfront':
+        return result.sort(
+          (a, b) =>
+            (upfrontPayment(b, REFERENCE_BATTERY)?.high ?? 0) -
+            (upfrontPayment(a, REFERENCE_BATTERY)?.high ?? 0),
+        )
+      case 'name':
+        return result.sort((a, b) => a.name.localeCompare(b.name))
+      case 'provider':
+        return result.sort((a, b) => a.provider.localeCompare(b.provider))
+    }
 
     return result
   }, [vpps, selectedState, sortBy])
@@ -124,8 +124,8 @@ export default function VPPFilterBar({ vpps }: VPPFilterBarProps) {
               className="w-full rounded-md border border-slate-300 bg-white px-3 py-2
                          text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="feed_in_rate">Feed-in Rate (Highest)</option>
-              <option value="signup_bonus">Signup Bonus (Highest)</option>
+              <option value="yearly">Yearly Earnings (Highest)</option>
+              <option value="upfront">Upfront Payment (Highest)</option>
               <option value="name">Name (A-Z)</option>
               <option value="provider">Provider (A-Z)</option>
             </select>
@@ -154,11 +154,11 @@ export default function VPPFilterBar({ vpps }: VPPFilterBarProps) {
         view === 'card' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredAndSortedVPPs.map((vpp) => (
-              <VPPCard key={vpp.id} vpp={vpp} />
+              <VPPCard key={vpp.id} vpp={vpp} state={selectedState} />
             ))}
           </div>
         ) : (
-          <VPPTable vpps={filteredAndSortedVPPs} />
+          <VPPTable vpps={filteredAndSortedVPPs} state={selectedState} />
         )
       ) : (
         <div className="text-center py-16">

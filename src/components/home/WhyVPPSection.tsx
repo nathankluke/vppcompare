@@ -8,7 +8,7 @@
 export default function WhyVPPSection() {
   const benefits = [
     { icon: '\u26A1', iconBg: 'bg-amber-100 text-amber-700', title: 'Prevent Blackouts', desc: 'Your battery helps meet peak demand.' },
-    { icon: '$', iconBg: 'bg-emerald-100 text-emerald-700', title: 'Earn $300\u20131,500+/yr', desc: 'Get paid to support the grid.' },
+    { icon: '$', iconBg: 'bg-emerald-100 text-emerald-700', title: 'Earn $100\u2013$1,000/yr', desc: 'Get paid to support the grid.' },
     { icon: '\u2600', iconBg: 'bg-green-100 text-green-700', title: 'Clean Energy', desc: 'Replace dirty peaker plants.' },
     { icon: '\u2193', iconBg: 'bg-blue-100 text-blue-700', title: 'Lower Bills', desc: 'Reduced peak stress saves everyone money.' },
   ]

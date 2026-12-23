@@ -77,7 +77,7 @@ function USMapComponent({ statesWithVPPs, selectedState, onStateClick }: USMapPr
         {hoveredState && (
           <span className="text-sm font-medium text-slate-600">
             {STATE_NAMES[hoveredState] || hoveredState}
-            {statesWithVPPs.has(hoveredState) ? ' — Click to see programs' : ' — Coming soon'}
+            {statesWithVPPs.has(hoveredState) ? ' — Click to see programs' : ' — No open programs yet'}
           </span>
         )}
       </div>

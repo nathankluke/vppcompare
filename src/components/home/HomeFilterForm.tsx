@@ -10,24 +10,13 @@
 'use client'
 
 import { UserSetup } from '@/types/vpp'
+import { OWNER_BATTERIES } from '@/data/batteries'
 import { getStateFromZip, getStateName } from '@/lib/zipToState'
 
 interface HomeFilterFormProps {
   setup: UserSetup
   onSetupChange: (setup: UserSetup) => void
 }
-
-// Battery brand options — these match what VPP providers support
-const BATTERY_BRANDS = [
-  'Tesla Powerwall',
-  'Enphase',
-  'Sonnen',
-  'SolarEdge',
-  'Generac',
-  'Franklin',
-  'Other',
-  'I don\'t have one yet',
-]
 
 export default function HomeFilterForm({ setup, onSetupChange }: HomeFilterFormProps) {
 
@@ -92,9 +81,9 @@ export default function HomeFilterForm({ setup, onSetupChange }: HomeFilterFormP
             className="w-full rounded-md border border-slate-300 bg-white px-3 py-2
                        text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            {BATTERY_BRANDS.map((brand) => (
-              <option key={brand} value={brand}>
-                {brand}
+            {OWNER_BATTERIES.map(({ label }) => (
+              <option key={label} value={label}>
+                {label}
               </option>
             ))}
           </select>

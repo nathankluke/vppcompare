@@ -19,7 +19,7 @@ export const faqItems: FAQItem[] = [
   {
     question: 'How much money can I earn from a VPP?',
     answer:
-      'Earnings vary by program and location. Most VPP programs offer a signup bonus ($100–$1,500) plus ongoing payments for energy exported to the grid (typically 20–80 cents per kWh during peak events). Some homeowners report earning $500–$1,000+ per year depending on their battery size and how often events occur.',
+      'Most programs with published rates pay roughly $100 to $1,000 per year for one Powerwall 3. For example, ConnectedSolutions in Massachusetts works out to about $800–$1,000, SMUD in Sacramento pays $440, and Xcel Energy in Colorado pays $100. Some programs also pay a large one-time amount when you install a new battery. Your own earnings depend on your battery and how many events are called.',
   },
   {
     question: 'Do I need a specific battery to join a VPP?',
@@ -39,7 +39,7 @@ export const faqItems: FAQItem[] = [
   {
     question: 'Is joining a VPP free?',
     answer:
-      'Most VPP programs are free to join — you just need a compatible battery already installed. Some programs like Base Power actually install and maintain the battery for you at a low monthly cost. There are no hidden fees in most programs.',
+      'Most VPP programs are free to join — you just need a compatible battery already installed. Some companies, like Base Power in Texas, install and own the battery for you and charge an installation fee plus a monthly fee.',
   },
   {
     question: 'How often does my battery get dispatched?',
@@ -54,22 +54,22 @@ export const faqItems: FAQItem[] = [
   {
     question: 'What is the best home battery to buy for a VPP?',
     answer:
-      'The best battery depends on your budget and which VPP programs are available in your state. Popular choices include the Tesla Powerwall 3 (13.5 kWh, ~$15,400 installed), Enphase IQ 5P (5 kWh, ~$7,500), Enphase IQ 10T (10 kWh, ~$10,000), and Sonnen Core+ (10 kWh, ~$16,000). Use our "Looking to Buy" path above to see which batteries work with VPP programs in your area and compare prices.',
+      'It depends on your budget and which programs you can join. The Tesla Powerwall 3 (13.5 kWh, roughly $11,500–$15,400 installed) works with the most programs. Alternatives include the Enphase IQ 5P (5 kWh, roughly $5,500–$7,500), the Enphase IQ 10T (10 kWh, roughly $7,800–$10,000) and the Sonnen Core+ (10 kWh, roughly $12,000–$16,000). Use "I Need a Battery" above to see which ones work with programs in your state.',
   },
   {
-    question: 'What is the 30% Federal ITC tax credit for batteries?',
+    question: 'Is there still a 30% federal tax credit for home batteries?',
     answer:
-      'The Investment Tax Credit (ITC) under the Inflation Reduction Act lets you claim 30% of your battery installation cost as a federal tax credit. For example, a $15,000 battery would qualify for a $4,500 credit. The battery must be installed at your home and can be paired with or without solar panels. This credit significantly reduces your payback period when combined with VPP earnings.',
+      'Not for new purchases. The Residential Clean Energy Credit (Section 25D) ended for spending after December 31, 2025, and a battery installed in 2026 or later does not qualify. If you installed one earlier, you may still be able to carry forward unused credit. Our estimates do not include any federal tax credit. State and utility rebates may still apply. Please check your own situation with a tax professional.',
   },
   {
     question: 'How fast will a home battery pay for itself?',
     answer:
-      'Payback periods vary widely depending on the battery cost, available incentives, and VPP earnings. With generous programs like ConnectedSolutions (~$1,500/year) plus the 30% ITC credit, a battery can pay for itself in 3–5 years. With lower-earning programs, it may take longer. Since the average homeowner stays 5–6 years, choosing the right VPP + battery combo is key. Use our ROI calculator to see your specific payback timeline.',
+      'From VPP payments alone, usually ten years or more, and often longer than the battery\'s warranty. Payback is quickest where programs pay well or offer large rebates, and where storing your own solar power saves a lot on your bill. Enter your zip code under "I Need a Battery" to see a best-to-worst range. Many people also value backup power, which these estimates leave out.',
   },
   {
-    question: 'What is the difference between purchase incentives and ongoing VPP earnings?',
+    question: 'What is the difference between upfront payments and yearly earnings?',
     answer:
-      'Purchase incentives are one-time benefits you receive when buying a new battery — like Xcel Energy\'s $5,000 rebate or ConnectedSolutions\' 0% financing. Ongoing VPP earnings are recurring payments you receive for participating in the program, such as feed-in rates (cents per kWh), monthly payments, or seasonal bonuses. The best deals often combine both: a large upfront rebate to lower your cost, plus ongoing earnings to reach payback faster.',
+      'Upfront payments are one-time amounts for installing a new battery, like Xcel Energy\'s $250 per kW (up to $5,000) in Colorado. Yearly earnings are what you get for taking part, either as a fixed amount or based on how much power your battery delivers. If you already own a battery, you usually only get the yearly earnings.',
   },
   {
     question: 'What is interconnection and why do I need it for my solar or battery system?',

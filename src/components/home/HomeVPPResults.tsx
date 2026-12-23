@@ -13,6 +13,9 @@
 'use client'
 
 import { VPP, UserSetup } from '@/types/vpp'
+import { OWNER_BATTERIES } from '@/data/batteries'
+import { specFromCapacity } from '@/lib/earnings'
+import { sortByValue } from '@/lib/programs'
 import { getStateName } from '@/lib/zipToState'
 import VPPCard from '@/components/vpp/VPPCard'
 import VPPMatchBadge from '@/components/vpp/VPPMatchBadge'
@@ -31,6 +34,13 @@ function getCompatibility(vpp: VPP, setup: UserSetup): {
   // If no zip entered, we can't judge compatibility
   if (!setup.state) {
     return { status: 'unknown', reasons: [] }
+  }
+
+  if (vpp.status !== 'open') {
+    return {
+      status: 'incompatible',
+      reasons: [vpp.status === 'closed' ? 'Closed to new customers' : 'Not open for enrollment yet'],
+    }
   }
 
   const reasons: string[] = []
@@ -76,6 +86,12 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
   // Filter out buyer-only programs (like Xcel RBC which requires new install)
   const ownerVPPs = vpps.filter((vpp) => !vpp.buyer_only)
 
+  // Turn the chosen brand and capacity into units and power (kW)
+  const unit =
+    OWNER_BATTERIES.find((b) => b.label === userSetup.batteryBrand) ?? OWNER_BATTERIES[0]
+  const battery = specFromCapacity(unit.unitKwh, unit.unitKw, userSetup.batteryCapacity)
+  const batteryLabel = `your ${userSetup.batteryCapacity} kWh battery`
+
   // If no zip entered, show all VPPs with a prompt
   if (!userSetup.state) {
     return (
@@ -84,8 +100,8 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
           Enter your zip code to see programs in your area and check compatibility.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {ownerVPPs.slice(0, 6).map((vpp) => (
-            <VPPCard key={vpp.id} vpp={vpp} batteryCapacityKwh={userSetup.batteryCapacity} />
+          {sortByValue(ownerVPPs, battery).slice(0, 6).map((vpp) => (
+            <VPPCard key={vpp.id} vpp={vpp} battery={battery} batteryLabel={batteryLabel} />
           ))}
         </div>
         {ownerVPPs.length > 6 && (
@@ -156,9 +172,9 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
     (vpp) => vpp.buyer_only && vpp.states_available.includes(userSetup.state)
   )
 
-  // Sort: qualified programs first, then by compatibility
+  // Sort: qualified programs first, then by yearly value
   const stateName = getStateName(userSetup.state)
-  const sortedVPPs = [...stateVPPs].sort((a, b) => {
+  const sortedVPPs = sortByValue(stateVPPs, battery, userSetup.state).sort((a, b) => {
     const aCompat = getCompatibility(a, userSetup)
     const bCompat = getCompatibility(b, userSetup)
     const order = { compatible: 0, unknown: 1, partial: 2, incompatible: 3 }
@@ -181,10 +197,11 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
               <VPPMatchBadge status={compat.status} reasons={compat.reasons} />
               <VPPCard
                 vpp={vpp}
-                mode="have-battery"
                 isQualified={isQualified}
                 disqualificationReasons={compat.status === 'incompatible' ? compat.reasons : undefined}
-                batteryCapacityKwh={userSetup.batteryCapacity}
+                battery={battery}
+                batteryLabel={batteryLabel}
+                state={userSetup.state}
               />
             </div>
           )

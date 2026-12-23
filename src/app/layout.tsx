@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: '%s | VPPCompare',
   },
   description:
-    'Find and compare the best Virtual Power Plant programs across the United States. Compare VPP earnings, feed-in rates, signup bonuses, battery compatibility, and calculate your ROI.',
+    'Find and compare the best Virtual Power Plant programs across the United States. Compare VPP earnings, upfront payments, battery compatibility, and calculate your ROI.',
   keywords: [
     'virtual power plant', 'VPP', 'VPP comparison', 'home battery earnings',
     'Tesla Powerwall VPP', 'Enphase VPP', 'Sonnen VPP', 'battery storage',

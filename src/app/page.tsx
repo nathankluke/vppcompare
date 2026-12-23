@@ -8,8 +8,8 @@
 //   4. How It Works — three simple steps
 //   5. FAQ — frequently asked questions accordion
 //
-// This is a Server Component — fetches all data from Supabase on the server,
-// then passes it to the interactive client components.
+// Program and battery data comes from src/data, so this page is built once and
+// served as a static page.
 // =============================================================================
 
 import HeroSection from '@/components/home/HeroSection'
@@ -17,22 +17,12 @@ import WhyVPPSection from '@/components/home/WhyVPPSection'
 import HomeInteractiveSection from '@/components/home/HomeInteractiveSection'
 import FAQSection from '@/components/home/FAQSection'
 import JsonLd from '@/components/seo/JsonLd'
-import { getAllVPPsWithIncentives } from '@/lib/getVPPs'
-import { getAllBatteries } from '@/lib/getBatteries'
+import { programs } from '@/data/programs'
+import { batteries } from '@/data/batteries'
+import { openStates } from '@/lib/programs'
 
-// Fetch fresh data on every request (not cached at build time)
-export const dynamic = 'force-dynamic'
-
-export default async function HomePage() {
-  // Fetch all VPPs (with incentives + battery compatibility) and all batteries
-  const [allVPPs, allBatteries] = await Promise.all([
-    getAllVPPsWithIncentives(),
-    getAllBatteries(),
-  ])
-
-  // Count unique states for the hero trust stat
-  const stateSet = new Set<string>()
-  allVPPs.forEach((vpp) => vpp.states_available.forEach((s) => stateSet.add(s)))
+export default function HomePage() {
+  const openPrograms = programs.filter((vpp) => vpp.status === 'open')
 
   return (
     <div>
@@ -42,7 +32,7 @@ export default async function HomePage() {
       {/* ================================================================
           SECTION 1: Hero
           ================================================================ */}
-      <HeroSection vppCount={allVPPs.length} stateCount={stateSet.size} />
+      <HeroSection vppCount={openPrograms.length} stateCount={openStates(programs).size} />
 
       {/* ================================================================
           SECTION 2: Why VPPs Matter
@@ -52,7 +42,7 @@ export default async function HomePage() {
       {/* ================================================================
           SECTION 3: Interactive Form + Filtered VPP Results (Two Paths)
           ================================================================ */}
-      <HomeInteractiveSection vpps={allVPPs} batteries={allBatteries} />
+      <HomeInteractiveSection vpps={programs} batteries={batteries} />
 
       {/* ================================================================
           SECTION 4: How It Works (compact)
@@ -76,8 +66,8 @@ export default async function HomePage() {
             </div>
             <div className="text-center p-4">
               <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-lg font-bold">3</div>
-              <h3 className="text-base font-semibold text-slate-800 mb-1">Calculate Your ROI</h3>
-              <p className="text-sm text-slate-500">See when your battery pays for itself within your homeownership timeline.</p>
+              <h3 className="text-base font-semibold text-slate-800 mb-1">Estimate Your Payback</h3>
+              <p className="text-sm text-slate-500">See a best-to-worst range for how long a battery takes to pay for itself.</p>
             </div>
           </div>
         </div>

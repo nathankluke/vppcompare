@@ -1,57 +1,37 @@
 // =============================================================================
-// VPPCard Component (Updated)
+// VPPCard Component
 // =============================================================================
 // Displays a single Virtual Power Plant program as a card.
-// Now supports:
-//   - Incentive badges and mode-aware highlighting
-//   - Monthly earnings display (below feed-in rate)
-//   - 5-year earnings bar
-//   - Qualification state (gray/opaque when not eligible)
-//
-// Props:
-//   vpp                      — a VPP object containing all the program details
-//   mode                     — (optional) 'have-battery' or 'buying-battery'
-//   isQualified              — (optional) false = gray out the card
-//   disqualificationReasons  — (optional) why they don't qualify
+// All dollar amounts come from src/lib/earnings.ts.
 // =============================================================================
 
-import { VPP, OwnershipMode } from '@/types/vpp'
-import IncentiveBadges from './IncentiveBadges'
+import { VPP } from '@/types/vpp'
+import { BatterySpec } from '@/types/battery'
+import { formatMoney, REFERENCE_BATTERY, upfrontPayment, yearlyEarnings } from '@/lib/earnings'
+import { LastChecked, StatusBadge, WhoCanJoin } from './ProgramFacts'
 import FlexibilityRating from './FlexibilityRating'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
 
 interface VPPCardProps {
   vpp: VPP
-  mode?: OwnershipMode
-  isQualified?: boolean
+  isQualified?: boolean               // false = gray out the card
   disqualificationReasons?: string[]
-  batteryCapacityKwh?: number   // User's battery capacity for scaling earnings
+  battery?: BatterySpec               // The visitor's battery. Default: one Powerwall 3
+  batteryLabel?: string
+  state?: string                      // Some programs pay different rates by state
 }
 
-// Default battery capacity the estimated_annual_value was based on (13.5 kWh ≈ Tesla Powerwall)
-const DEFAULT_BATTERY_KWH = 13.5
-
-export default function VPPCard({ vpp, mode, isQualified, disqualificationReasons, batteryCapacityKwh }: VPPCardProps) {
-  // Calculate annual earnings, scaling by battery capacity when rate info is available
-  const annualEarnings = vpp.incentives
-    ?.filter((i) => i.incentive_type === 'ongoing')
-    .reduce((sum, i) => {
-      // If we have rate info ($/kW) and user capacity, calculate from the rate
-      if (i.amount_rate && i.rate_unit === '$/kW' && batteryCapacityKwh) {
-        return sum + (i.amount_rate * batteryCapacityKwh)
-      }
-      // If we have an estimated annual value and user capacity, scale proportionally
-      // (original estimates were based on ~13.5 kWh / Tesla Powerwall)
-      if (i.estimated_annual_value && batteryCapacityKwh) {
-        const scale = batteryCapacityKwh / DEFAULT_BATTERY_KWH
-        return sum + Math.round(i.estimated_annual_value * scale)
-      }
-      // Fallback: use the static estimate
-      return sum + (i.estimated_annual_value ?? 0)
-    }, 0) ?? 0
-  const monthlyEarnings = Math.round(annualEarnings / 12)
-  const fiveYearTotal = annualEarnings * 5
+export default function VPPCard({
+  vpp,
+  isQualified,
+  disqualificationReasons,
+  battery = REFERENCE_BATTERY,
+  batteryLabel = 'one Powerwall 3',
+  state,
+}: VPPCardProps) {
+  const yearly = yearlyEarnings(vpp, battery, state)
+  const upfront = upfrontPayment(vpp, battery, state)
 
   return (
     <div className={`bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden border border-slate-200
@@ -77,70 +57,51 @@ export default function VPPCard({ vpp, mode, isQualified, disqualificationReason
 
       {/* ---- Card Body: Key Details ---- */}
       <div className="px-6 py-5 space-y-4">
-
-        {/* Description */}
+        <StatusBadge status={vpp.status} />
         <p className="text-slate-600 text-sm">{vpp.description}</p>
+        <WhoCanJoin vpp={vpp} />
 
-        {/* Incentive Badges (if incentive data is available) */}
-        {vpp.incentives && vpp.incentives.length > 0 && (
-          <IncentiveBadges incentives={vpp.incentives} showDetail />
-        )}
-
-        {/* Incentive Summary (fallback if no detailed incentives) */}
-        {vpp.incentive_summary && !vpp.incentives?.length && (
-          <p className="text-sm font-medium text-blue-700 bg-blue-50 rounded-md px-3 py-1.5">
-            {vpp.incentive_summary}
-          </p>
-        )}
-
-        {/* Feed-in Rate */}
-        <div className="flex items-center justify-between">
-          <span className="text-slate-500 text-sm">Feed-in Rate</span>
-          <span className="text-lg font-bold text-emerald-600">
-            {vpp.feed_in_rate !== null ? `${vpp.feed_in_rate}c/kWh` : 'N/A'}
-          </span>
-        </div>
-
-        {/* Monthly Earnings Estimate */}
-        {monthlyEarnings > 0 && (
-          <div className="flex items-center justify-between">
-            <span className="text-slate-500 text-sm">
-              Est. Monthly Earnings
-              {batteryCapacityKwh && (
-                <span className="text-xs text-slate-400 block">
-                  based on {batteryCapacityKwh} kWh
+        {vpp.status === 'open' && (
+          <>
+            {/* Yearly earnings */}
+            {vpp.program_model === 'standard' && (
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500 text-sm">
+                  Est. Yearly Earnings
+                  {yearly && <span className="text-xs text-slate-400 block">based on {batteryLabel}</span>}
                 </span>
-              )}
-            </span>
-            <span className="text-lg font-bold text-emerald-600">
-              ~${monthlyEarnings}/mo
-            </span>
-          </div>
+                {yearly ? (
+                  <span className="text-lg font-bold text-emerald-600 text-right">{formatMoney(yearly)}</span>
+                ) : (
+                  <span className="text-sm text-slate-500 text-right">
+                    {upfront ? 'None, paid upfront' : 'Not published'}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Upfront payment */}
+            {upfront && (
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-slate-500 text-sm">
+                  Upfront Payment
+                  <span className="text-xs text-slate-400 block">new batteries only</span>
+                </span>
+                <span className="text-lg font-bold text-amber-600 text-right">{formatMoney(upfront)}</span>
+              </div>
+            )}
+
+            {/* What the customer pays */}
+            {vpp.customer_cost && (
+              <div className="flex items-start justify-between gap-4">
+                <span className="text-slate-500 text-sm shrink-0">What You Pay</span>
+                <span className="text-sm font-semibold text-slate-700 text-right">{vpp.customer_cost}</span>
+              </div>
+            )}
+          </>
         )}
 
-        {/* Signup Bonus */}
-        <div className="flex items-center justify-between">
-          <span className="text-slate-500 text-sm">Signup Bonus</span>
-          <span className="text-lg font-bold text-amber-600">
-            {vpp.signup_bonus !== null ? `$${vpp.signup_bonus}` : 'None'}
-          </span>
-        </div>
-
-        {/* 5-Year Earnings Bar */}
-        {fiveYearTotal > 0 && (
-          <div>
-            <div className="flex justify-between text-xs text-slate-500 mb-1">
-              <span>5-Year Earnings Estimate</span>
-              <span className="font-bold text-emerald-600">${fiveYearTotal.toLocaleString()}</span>
-            </div>
-            <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-emerald-500 rounded-full"
-                style={{ width: `${Math.min((fiveYearTotal / 7500) * 100, 100)}%` }}
-              />
-            </div>
-          </div>
-        )}
+        {vpp.extra_note && <p className="text-xs text-slate-500">{vpp.extra_note}</p>}
 
         {/* Requirements + Flexibility */}
         <div className="flex gap-3 text-xs flex-wrap items-center">
@@ -159,25 +120,22 @@ export default function VPPCard({ vpp, mode, isQualified, disqualificationReason
               Battery Provided
             </span>
           )}
-          {vpp.flexibility_rating && (
-            <FlexibilityRating
-              rating={vpp.flexibility_rating}
-              details={vpp.flexibility_details}
-            />
-          )}
+          <FlexibilityRating rating={vpp.flexibility_rating} details={vpp.flexibility_details} />
         </div>
 
         {/* States Available — shown as small badges */}
         <div className="flex flex-wrap gap-2">
-          {vpp.states_available.map((state) => (
+          {vpp.states_available.map((code) => (
             <span
-              key={state}
+              key={code}
               className="bg-slate-100 text-slate-600 text-xs font-medium px-2.5 py-1 rounded-full"
             >
-              {state}
+              {code}
             </span>
           ))}
         </div>
+
+        <LastChecked vpp={vpp} />
       </div>
 
       {/* ---- Card Footer: Action Button ---- */}

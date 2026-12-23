@@ -23,7 +23,7 @@ import BuyerFilterForm from './BuyerFilterForm'
 import BuyerVPPResults from './BuyerVPPResults'
 
 interface HomeInteractiveSectionProps {
-  vpps: VPP[]           // All VPPs (with incentives joined when available)
+  vpps: VPP[]           // All programs from src/data/programs.ts
   batteries: Battery[]  // All battery products
 }
 
@@ -39,11 +39,9 @@ export default function HomeInteractiveSection({ vpps, batteries }: HomeInteract
     hasSolar: false,
     solarSize: 6,
     // Path A specific
-    batteryBrand: 'Tesla Powerwall',
+    batteryBrand: 'Tesla Powerwall 3',
     batteryCapacity: 13.5,
     // Path B specific
-    budgetMin: 5000,
-    budgetMax: 20000,
     batterySizeRange: 'fullsize',
   })
 

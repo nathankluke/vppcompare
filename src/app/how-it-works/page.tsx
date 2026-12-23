@@ -49,7 +49,7 @@ export default function HowItWorksPage() {
                 <p className="text-slate-500 leading-relaxed">
                   Visit our Compare page to see all Virtual Power Plant programs
                   currently available in the United States. Each listing includes the
-                  provider name, feed-in rate, signup bonus, supported battery
+                  provider name, yearly earnings, upfront payment, supported battery
                   brands, and which states the program operates in.
                 </p>
               </div>
@@ -66,8 +66,8 @@ export default function HowItWorksPage() {
                 </h3>
                 <p className="text-slate-500 leading-relaxed">
                   Use the filter bar to narrow results by your state (e.g. CO,
-                  CA, TX). Sort by feed-in rate to find the highest paying
-                  program, or by signup bonus if you want the best upfront deal.
+                  CA, TX). Sort by yearly earnings to find the highest paying
+                  program, or by upfront payment if you are buying a new battery.
                 </p>
               </div>
             </div>
@@ -127,8 +127,8 @@ export default function HowItWorksPage() {
             <p>
               When you join a VPP, your home battery can export stored energy
               back to the grid during periods of high demand. In return, you
-              receive credits on your electricity bill, higher feed-in rates, or
-              signup bonuses from the VPP provider.
+              receive credits on your electricity bill, yearly payments, or an
+              upfront rebate from the VPP provider.
             </p>
             <p>
               VPPs help stabilize the electricity grid, reduce reliance on

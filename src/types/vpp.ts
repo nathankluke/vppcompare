@@ -1,86 +1,101 @@
 // =============================================================================
 // VPP Type Definitions
-// These types define the shape of data used throughout VPPCompare.
-// They ensure consistency between our frontend components and the database.
+// =============================================================================
+// The shape of the program data in src/data/programs.ts.
+// If a program entry is missing a field or has a typo, the build fails,
+// so broken data can't go live.
 // =============================================================================
 
-import { VPPIncentive } from './incentive'
-import { VPPBatteryCompatibility } from './battery'
+/** A low–high dollar range. low === high means one exact figure. */
+export interface MoneyRange {
+  low: number
+  high: number
+}
 
 /**
- * VPP (Virtual Power Plant) — the main data type for the app.
- * Each VPP represents a program offered by an energy provider that allows
- * homeowners with solar/battery systems to participate in a virtual power plant.
+ * How a program pays. Pick the variant that matches the program's own wording.
+ *
+ * Watch the units: kW is power (how fast a battery discharges), kWh is
+ * capacity (how much it stores). Mixing them up inflates earnings a lot.
  */
+export type Payment =
+  /** Fixed amount per household, e.g. "$100 per year". */
+  | { basis: 'flat'; amount: number }
+  /** Amount per enrolled battery, e.g. "$440 per Powerwall". */
+  | { basis: 'per_battery'; low: number; high: number; max_batteries?: number; cap?: number }
+  /**
+   * Amount per kW of rated power. Tiers apply in order, e.g. "$515/kW for the
+   * first 11.5 kW, then $220/kW up to 23 kW". No up_to_kw means no kW limit.
+   */
+  | { basis: 'rated_kw'; tiers: { rate: number; up_to_kw?: number }[]; cap?: number }
+  /**
+   * Amount per kW actually delivered, averaged over an event.
+   * low = after the battery company's share, high = the utility's full rate.
+   */
+  | {
+      basis: 'delivered_kw'
+      rate: MoneyRange
+      rate_by_state?: Record<string, MoneyRange>
+      event_hours: number
+    }
+
+export interface CompatibleBattery {
+  battery_id: string // Must match an id in src/data/batteries.ts
+  is_recommended: boolean
+}
+
 export interface VPP {
-  id: string;
-  name: string;                           // e.g. "Tesla Energy Plan"
-  provider: string;                       // e.g. "Tesla / Energy Locals"
-  description: string;                    // Short summary of the VPP program
-  signup_bonus: number | null;            // One-time bonus in USD, or null if none
-  feed_in_rate: number | null;            // Cents per kWh exported to the grid
-  controlled_load_discount: number | null; // Percentage discount, or null if none
-  battery_brands_supported: string[];     // e.g. ["Tesla Powerwall", "BYD"]
-  solar_required: boolean;                // Does the customer need solar panels?
-  battery_required: boolean;              // Does the customer need a home battery?
-  states_available: string[];             // US states, e.g. ["CO", "CA", "TX"]
-  website_url: string;                    // Link to the provider's VPP page
-  logo_url: string | null;               // URL to the provider's logo image
-  created_at: string;                     // ISO timestamp of when the record was created
-  updated_at: string;                     // ISO timestamp of the last update
+  id: string
+  name: string
+  provider: string
+  description: string
 
-  // --- New fields for incentive separation ---
-  has_purchase_incentive: boolean;        // Does this VPP offer rebates for buying a battery?
-  has_ongoing_incentive: boolean;         // Does this VPP offer ongoing VPP participation payments?
-  incentive_summary: string | null;       // Quick summary like "Up to $5,000 rebate + $100/yr"
-  program_model: 'standard' | 'lease' | 'install'; // How the battery is obtained
+  /** open = taking new customers, closed = not, coming_soon = not launched */
+  status: 'open' | 'closed' | 'coming_soon'
+  status_note?: string
 
-  // --- Buyer-only flag ---
-  buyer_only: boolean;                    // Only show in "I Need a Battery" path (e.g., Xcel RBC requires new install)
+  states_available: string[] // 2-letter codes, e.g. ["CO"]
+  territory: string // Who inside those states can join
+  battery_brands_supported: string[]
+  solar_required: boolean
+  battery_required: boolean
+  /** install = the company supplies the battery, so there is nothing to buy */
+  program_model: 'standard' | 'install'
+  /** true = only for new battery installs */
+  buyer_only: boolean
 
-  // --- Flexibility rating ---
-  flexibility_rating: 'low' | 'medium' | 'high'; // How much control users have over participation
-  flexibility_details: string | null;     // Tooltip text explaining the rating for this program
+  /** One-time money for a NEW battery. null = none, or not published. */
+  upfront: Payment | null
+  /** Yearly pay. null = none, or not published. Never fill in a guess. */
+  ongoing: Payment | null
+  /** What the customer pays the program, if anything */
+  customer_cost?: string
+  /** Extra conditions or perks worth showing */
+  extra_note?: string
 
-  // --- Optional joined data (populated by nested Supabase selects) ---
-  incentives?: VPPIncentive[];                        // All incentives for this VPP
-  compatible_batteries?: VPPBatteryCompatibility[];   // Battery compatibility data
+  flexibility_rating: 'low' | 'medium' | 'high'
+  flexibility_details: string
+  compatible_batteries: CompatibleBattery[]
+
+  website_url: string
+  /** Page the numbers came from */
+  source_url: string
+  /** Date someone last compared this entry with its source (YYYY-MM-DD) */
+  last_checked: string
+  /** true only if the payment terms were read on an official or partner page */
+  verified: boolean
 }
 
-/**
- * VPPComparison — used to track which VPPs the user is comparing
- * and how they want the results sorted.
- */
-export interface VPPComparison {
-  vpps: VPP[];                            // Array of VPPs being compared
-  sortBy: keyof VPP;                      // Which field to sort by
-  sortDirection: 'asc' | 'desc';          // Sort order
-}
-
-/**
- * OwnershipMode — the two paths on the homepage.
- * Controls which form and results view the user sees.
- */
+/** The two paths on the homepage. */
 export type OwnershipMode = 'have-battery' | 'buying-battery'
 
-/**
- * UserSetup — tracks what the user enters in the homepage filter form.
- * Used to match VPPs to the user's home battery and solar setup.
- * Supports both paths (have battery vs. buying battery).
- */
+/** What the user enters in the homepage filter form. */
 export interface UserSetup {
-  // --- Shared fields (both paths) ---
-  zip: string;                            // 5-digit US zip code
-  state: string;                          // 2-letter state code resolved from zip
-  hasSolar: boolean;                      // Does the user have solar panels?
-  solarSize: number;                      // kW (1-20), only relevant if hasSolar
-
-  // --- Path A: "I already have a battery" ---
-  batteryBrand: string;                   // e.g. "Tesla Powerwall", "Enphase", "None"
-  batteryCapacity: number;                // kWh (5-50)
-
-  // --- Path B: "I need a battery" ---
-  budgetMin: number;                      // Minimum budget in USD (legacy, kept for compat)
-  budgetMax: number;                      // Maximum budget in USD (legacy, kept for compat)
-  batterySizeRange: 'starter' | 'midrange' | 'fullsize' | 'maxcapacity';  // Selected battery capacity range
+  zip: string
+  state: string // 2-letter code resolved from zip
+  hasSolar: boolean
+  solarSize: number // kW, only relevant if hasSolar
+  batteryBrand: string // A label from OWNER_BATTERIES
+  batteryCapacity: number // kWh
+  batterySizeRange: 'starter' | 'midrange' | 'fullsize' | 'maxcapacity'
 }

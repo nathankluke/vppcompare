@@ -6,11 +6,11 @@
 // =============================================================================
 
 interface HeroSectionProps {
-  vppCount?: number
-  stateCount?: number
+  vppCount: number
+  stateCount: number
 }
 
-export default function HeroSection({ vppCount = 12, stateCount = 10 }: HeroSectionProps) {
+export default function HeroSection({ vppCount, stateCount }: HeroSectionProps) {
   return (
     <section className="bg-gradient-to-br from-blue-900 via-blue-800 to-blue-700 text-white py-10 md:py-12 px-4">
       <div className="max-w-4xl mx-auto text-center">
@@ -28,7 +28,7 @@ export default function HeroSection({ vppCount = 12, stateCount = 10 }: HeroSect
         {/* Trust stat */}
         <div className="inline-flex items-center gap-2 bg-blue-900/50 border border-blue-600 rounded-full px-4 py-1.5">
           <span className="text-blue-200 text-sm">
-            Comparing <strong className="text-white">{vppCount}</strong> programs
+            Comparing <strong className="text-white">{vppCount}</strong> open programs
             across <strong className="text-white">{stateCount}</strong> states
           </span>
         </div>

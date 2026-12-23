@@ -9,6 +9,7 @@
 
 import { useState } from 'react'
 import { VPP } from '@/types/vpp'
+import { openStates, sortByValue } from '@/lib/programs'
 import USMap from './USMap'
 import StateProviderList from './StateProviderList'
 
@@ -22,15 +23,16 @@ export default function MapPageClient({ vpps }: MapPageClientProps) {
     name: string
   } | null>(null)
 
-  // Build a set of states that have at least one VPP
-  const statesWithVPPs = new Set<string>()
-  vpps.forEach((vpp) => {
-    vpp.states_available.forEach((state) => statesWithVPPs.add(state))
-  })
+  // Build a set of states that have at least one open VPP
+  const statesWithVPPs = openStates(vpps)
 
   // Filter VPPs for the selected state
   const stateVPPs = selectedState
-    ? vpps.filter((vpp) => vpp.states_available.includes(selectedState.code))
+    ? sortByValue(
+        vpps.filter((vpp) => vpp.states_available.includes(selectedState.code)),
+        undefined,
+        selectedState.code,
+      )
     : []
 
   return (
@@ -44,7 +46,7 @@ export default function MapPageClient({ vpps }: MapPageClientProps) {
           </div>
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-slate-200" />
-            <span className="text-sm text-slate-600">Coming Soon</span>
+            <span className="text-sm text-slate-600">No open programs yet</span>
           </div>
         </div>
 

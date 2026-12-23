@@ -2,7 +2,7 @@
 // VPP Table Component
 // =============================================================================
 // A horizontal comparison table showing all VPPs in a spreadsheet-style view.
-// Columns: Name, Provider, States, Signup Bonus, Feed-in Rate,
+// Columns: Name, Provider, States, Est. Yearly, Upfront,
 //          Solar Required, Battery Required, Compatible Batteries
 //
 // Usage:
@@ -10,13 +10,21 @@
 // =============================================================================
 
 import { VPP } from '@/types/vpp'
+import { formatMoney, REFERENCE_BATTERY, upfrontPayment, yearlyEarnings } from '@/lib/earnings'
+import { StatusBadge } from './ProgramFacts'
 import Link from 'next/link'
 
 interface VPPTableProps {
   vpps: VPP[]
+  state?: string
 }
 
-export default function VPPTable({ vpps }: VPPTableProps) {
+export default function VPPTable({ vpps, state }: VPPTableProps) {
+  const money = (vpp: VPP, estimate: typeof yearlyEarnings) => {
+    const amount = estimate(vpp, REFERENCE_BATTERY, state)
+    return amount ? formatMoney(amount) : '—'
+  }
+
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
       <table className="w-full text-sm">
@@ -26,8 +34,8 @@ export default function VPPTable({ vpps }: VPPTableProps) {
             <th className="text-left px-4 py-3 font-semibold">Name</th>
             <th className="text-left px-4 py-3 font-semibold">Provider</th>
             <th className="text-left px-4 py-3 font-semibold">States</th>
-            <th className="text-right px-4 py-3 font-semibold">Signup Bonus</th>
-            <th className="text-right px-4 py-3 font-semibold">Feed-in Rate</th>
+            <th className="text-right px-4 py-3 font-semibold">Est. Yearly*</th>
+            <th className="text-right px-4 py-3 font-semibold">Upfront*</th>
             <th className="text-center px-4 py-3 font-semibold">Solar</th>
             <th className="text-center px-4 py-3 font-semibold">Battery</th>
             <th className="text-left px-4 py-3 font-semibold">Compatible Batteries</th>
@@ -52,6 +60,7 @@ export default function VPPTable({ vpps }: VPPTableProps) {
                 >
                   {vpp.name}
                 </Link>
+                <div className="mt-1"><StatusBadge status={vpp.status} /></div>
               </td>
 
               {/* Provider */}
@@ -71,14 +80,14 @@ export default function VPPTable({ vpps }: VPPTableProps) {
                 </div>
               </td>
 
-              {/* Signup Bonus */}
-              <td className="px-4 py-3 text-right font-semibold text-amber-600">
-                {vpp.signup_bonus !== null ? `$${vpp.signup_bonus}` : '—'}
+              {/* Yearly earnings */}
+              <td className="px-4 py-3 text-right font-semibold text-emerald-600">
+                {money(vpp, yearlyEarnings)}
               </td>
 
-              {/* Feed-in Rate */}
-              <td className="px-4 py-3 text-right font-semibold text-emerald-600">
-                {vpp.feed_in_rate !== null ? `${vpp.feed_in_rate}¢/kWh` : '—'}
+              {/* Upfront payment */}
+              <td className="px-4 py-3 text-right font-semibold text-amber-600">
+                {money(vpp, upfrontPayment)}
               </td>
 
               {/* Solar Required */}
@@ -109,6 +118,9 @@ export default function VPPTable({ vpps }: VPPTableProps) {
           ))}
         </tbody>
       </table>
+      <p className="px-4 py-3 text-xs text-slate-500">
+        * Estimates for one Powerwall 3. Upfront payments are for new batteries only. A dash means none or not published.
+      </p>
     </div>
   )
 }

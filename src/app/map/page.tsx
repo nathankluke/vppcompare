@@ -3,13 +3,10 @@
 // =============================================================================
 // Interactive US map showing which states have VPP programs.
 // Click a state to see the VPP providers available there.
-//
-// This is a Server Component — fetches VPP data on the server,
-// then passes it to the MapPageClient for interactivity.
 // =============================================================================
 
 import type { Metadata } from 'next'
-import { getAllVPPs } from '@/lib/getVPPs'
+import { programs } from '@/data/programs'
 import MapPageClient from '@/components/map/MapPageClient'
 
 export const metadata: Metadata = {
@@ -18,12 +15,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/map' },
 }
 
-// Fetch fresh data on every request
-export const dynamic = 'force-dynamic'
-
-export default async function MapPage() {
-  const allVPPs = await getAllVPPs()
-
+export default function MapPage() {
   return (
     <div>
       {/* Page Header */}
@@ -40,7 +32,7 @@ export default async function MapPage() {
       </section>
 
       {/* Interactive Map + State Results */}
-      <MapPageClient vpps={allVPPs} />
+      <MapPageClient vpps={programs} />
     </div>
   )
 }
