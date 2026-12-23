@@ -13,9 +13,11 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { VPP, UserSetup, OwnershipMode } from '@/types/vpp'
 import { Battery } from '@/types/battery'
+import { lookupZip, servesZip, ZipUtilityData } from '@/lib/serviceArea'
+import ServiceAreaNote from './ServiceAreaNote'
 import OwnershipToggle from './OwnershipToggle'
 import HomeFilterForm from './HomeFilterForm'
 import HomeVPPResults from './HomeVPPResults'
@@ -23,7 +25,7 @@ import BuyerFilterForm from './BuyerFilterForm'
 import BuyerVPPResults from './BuyerVPPResults'
 
 interface HomeInteractiveSectionProps {
-  vpps: VPP[]           // All VPPs (with incentives joined when available)
+  vpps: VPP[]           // All programs from src/data/programs.ts
   batteries: Battery[]  // All battery products
 }
 
@@ -36,16 +38,32 @@ export default function HomeInteractiveSection({ vpps, batteries }: HomeInteract
     // Shared fields
     zip: '',
     state: '',
-    hasSolar: false,
-    solarSize: 6,
+    // Median US home system: 7.7 kW in 2025 (Berkeley Lab). Nearest slider step.
+    hasSolar: true,
+    solarSize: 7.5,
     // Path A specific
-    batteryBrand: 'Tesla Powerwall',
+    batteryBrand: 'Tesla Powerwall 3',
     batteryCapacity: 13.5,
     // Path B specific
-    budgetMin: 5000,
-    budgetMax: 20000,
     batterySizeRange: 'fullsize',
   })
+
+  // Which utilities serve each zip. Loaded separately to keep the page light.
+  const [zipData, setZipData] = useState<ZipUtilityData | null>(null)
+  useEffect(() => {
+    import('@/data/zipUtilities.json')
+      .then((module) => setZipData(module.default as ZipUtilityData))
+      // If it can't load, zips are treated as unknown and nothing is hidden
+      .catch(() => setZipData({ zips: {}, fallback: {} }))
+  }, [])
+
+  // With a zip, keep only programs for the utilities that serve it
+  const { zip, state } = userSetup
+  const lookup = state && zipData ? lookupZip(zipData, zip, state) : null
+  const visibleVPPs = lookup ? vpps.filter((vpp) => servesZip(vpp, zip, state, lookup)) : vpps
+  const isLoading = state !== '' && !lookup
+
+  const note = lookup && <ServiceAreaNote zip={zip} state={state} lookup={lookup} />
 
   return (
     <section className="py-6 md:py-8 px-4 bg-slate-50">
@@ -62,11 +80,14 @@ export default function HomeInteractiveSection({ vpps, batteries }: HomeInteract
               onSetupChange={setUserSetup}
             />
             {/* Results below */}
-            <HomeVPPResults
-              vpps={vpps}
-              userSetup={userSetup}
-              onSwitchToBuyer={() => setMode('buying-battery')}
-            />
+            {note}
+            {!isLoading && (
+              <HomeVPPResults
+                vpps={visibleVPPs}
+                userSetup={userSetup}
+                onSwitchToBuyer={() => setMode('buying-battery')}
+              />
+            )}
           </div>
         )}
 
@@ -79,11 +100,14 @@ export default function HomeInteractiveSection({ vpps, batteries }: HomeInteract
               onSetupChange={setUserSetup}
             />
             {/* Results below */}
-            <BuyerVPPResults
-              vpps={vpps}
-              batteries={batteries}
-              userSetup={userSetup}
-            />
+            {note}
+            {!isLoading && (
+              <BuyerVPPResults
+                vpps={visibleVPPs}
+                batteries={batteries}
+                userSetup={userSetup}
+              />
+            )}
           </div>
         )}
       </div>

@@ -1,32 +1,21 @@
 // =============================================================================
 // Compare Page — src/app/compare/page.tsx
 // =============================================================================
-// Shows all available VPPs fetched from Supabase.
-// The actual filtering and sorting is handled by the VPPFilterBar component
-// (a client component that runs in the browser).
-//
-// Architecture:
-//   Server (this file) → fetches ALL VPPs from Supabase
-//   Client (VPPFilterBar) → filters/sorts them based on user input
+// Shows every program in src/data/programs.ts. Filtering and sorting happen in
+// the VPPFilterBar component in the browser.
 // =============================================================================
 
 import type { Metadata } from 'next'
 import VPPFilterBar from '@/components/vpp/VPPFilterBar'
-import { getAllVPPs } from '@/lib/getVPPs'
+import { programs } from '@/data/programs'
 
 export const metadata: Metadata = {
   title: 'Compare All VPP Programs',
-  description: 'Side-by-side comparison of every Virtual Power Plant program in the US. Filter by state, battery brand, feed-in rate, and signup bonus.',
+  description: 'Side-by-side comparison of every Virtual Power Plant program in the US. Filter by state, battery brand and yearly earnings.',
   alternates: { canonical: '/compare' },
 }
 
-// Tell Next.js to fetch fresh data on every request (not cache at build time)
-export const dynamic = 'force-dynamic'
-
-export default async function ComparePage() {
-  // Fetch all VPPs from Supabase (runs on the server)
-  const vpps = await getAllVPPs()
-
+export default function ComparePage() {
   return (
     <div className="py-12 px-4">
       <div className="max-w-6xl mx-auto">
@@ -43,7 +32,7 @@ export default async function ComparePage() {
         </div>
 
         {/* ---- Filter Bar + Cards Grid (client-side interactivity) ---- */}
-        <VPPFilterBar vpps={vpps} />
+        <VPPFilterBar vpps={programs} />
       </div>
     </div>
   )

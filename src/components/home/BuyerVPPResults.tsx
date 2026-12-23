@@ -8,7 +8,6 @@
 // Filters:
 //   - By state (from zip code)
 //   - By battery capacity range (selected size)
-//   - Prioritizes VPPs with purchase incentives
 // =============================================================================
 
 'use client'
@@ -18,8 +17,9 @@ import { Battery } from '@/types/battery'
 import { getStateName } from '@/lib/zipToState'
 import { BATTERY_SIZE_RANGES } from '@/lib/batterySizeRanges'
 import { calculateBatterySavings } from '@/lib/stateEnergyRates'
+import { sortByValue } from '@/lib/programs'
 import BatteryPartnerCard from '@/components/vpp/BatteryPartnerCard'
-import IncentiveBadges from '@/components/vpp/IncentiveBadges'
+import { LastChecked, StatusBadge, WhoCanJoin } from '@/components/vpp/ProgramFacts'
 import FlexibilityRating from '@/components/vpp/FlexibilityRating'
 
 interface BuyerVPPResultsProps {
@@ -35,13 +35,9 @@ export default function BuyerVPPResults({ vpps, batteries, userSetup }: BuyerVPP
     ? batteries.filter((b) => b.capacity_kwh >= sizeRange.minKwh && b.capacity_kwh <= sizeRange.maxKwh)
     : batteries
 
-  // If no zip entered, show all VPPs (purchase incentive programs first)
+  // If no zip entered, show all VPPs
   if (!userSetup.state) {
-    const previewVPPs = [...vpps].sort((a, b) => {
-      if (a.has_purchase_incentive && !b.has_purchase_incentive) return -1
-      if (!a.has_purchase_incentive && b.has_purchase_incentive) return 1
-      return (b.feed_in_rate ?? 0) - (a.feed_in_rate ?? 0)
-    })
+    const previewVPPs = sortByValue(vpps)
 
     return (
       <div>
@@ -72,7 +68,7 @@ export default function BuyerVPPResults({ vpps, batteries, userSetup }: BuyerVPP
       <div className="text-center py-12">
         <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl font-bold">--</div>
         <h3 className="text-xl font-bold text-slate-700 mb-2">
-          VPP programs haven&apos;t reached {stateName} yet
+          No VPP programs for {userSetup.zip} ({stateName}) yet
         </h3>
         <p className="text-slate-500 max-w-md mx-auto">
           But you can still benefit from a home battery! Solar self-consumption,
@@ -83,18 +79,10 @@ export default function BuyerVPPResults({ vpps, batteries, userSetup }: BuyerVPP
     )
   }
 
-  // Sort: qualified first, then purchase incentives, then by feed-in rate
-  const sortedVPPs = [...stateVPPs].sort((a, b) => {
-    // Grayed out (unqualified) cards go last
-    const aQualified = !a.solar_required || userSetup.hasSolar
-    const bQualified = !b.solar_required || userSetup.hasSolar
-    if (aQualified && !bQualified) return -1
-    if (!aQualified && bQualified) return 1
-    // Then sort by purchase incentives
-    if (a.has_purchase_incentive && !b.has_purchase_incentive) return -1
-    if (!a.has_purchase_incentive && b.has_purchase_incentive) return 1
-    return (b.feed_in_rate ?? 0) - (a.feed_in_rate ?? 0)
-  })
+  // Best value first, with programs the user can't join last
+  const isEligible = (vpp: VPP) => !vpp.solar_required || userSetup.hasSolar
+  const byValue = sortByValue(stateVPPs, undefined, userSetup.state)
+  const sortedVPPs = [...byValue.filter(isEligible), ...byValue.filter((vpp) => !isEligible(vpp))]
 
   const stateName = getStateName(userSetup.state)
 
@@ -102,7 +90,7 @@ export default function BuyerVPPResults({ vpps, batteries, userSetup }: BuyerVPP
     <div>
       <p className="text-sm text-slate-600 mb-6 text-center">
         Showing <strong>{sortedVPPs.length}</strong> VPP program{sortedVPPs.length !== 1 ? 's' : ''}{' '}
-        in <strong>{stateName}</strong> with{' '}
+        for <strong>{userSetup.zip}</strong> ({stateName}) with{' '}
         <strong>{filteredBatteries.length}</strong> batteries in the {sizeRange?.label} range ({sizeRange?.range})
       </p>
 
@@ -146,22 +134,15 @@ function VPPWithBatteries({
     disqualificationReasons.push('Solar panels required for this program')
   }
 
-  // Get compatible batteries for this VPP
-  const compatBatteries = vpp.compatible_batteries
-    ?.map((cb) => {
-      const battery = batteries.find((b) => b.id === cb.battery_id)
-      return battery ? { battery, isRecommended: cb.is_recommended, notes: cb.compatibility_notes } : null
-    })
-    .filter(Boolean) as { battery: Battery; isRecommended: boolean; notes: string | null }[] | undefined
-
-  // If no specific compatibility data, show all batteries in size range
-  const displayBatteries = compatBatteries && compatBatteries.length > 0
-    ? compatBatteries
-    : batteries.slice(0, 4).map((b) => ({ battery: b, isRecommended: false, notes: null }))
-
-  // Get purchase and ongoing incentives for this VPP
-  const purchaseIncentives = vpp.incentives?.filter((i) => i.incentive_type === 'purchase') ?? []
-  const ongoingIncentives = vpp.incentives?.filter((i) => i.incentive_type === 'ongoing') ?? []
+  // Compatible batteries in the chosen size range. Closed and upcoming programs
+  // show none, so nobody buys a battery for a program they can't join.
+  const displayBatteries =
+    vpp.status === 'open'
+      ? vpp.compatible_batteries.flatMap((cb) => {
+          const battery = batteries.find((b) => b.id === cb.battery_id)
+          return battery ? [{ battery, isRecommended: cb.is_recommended }] : []
+        })
+      : []
 
   return (
     <div className={`bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden
@@ -186,19 +167,28 @@ function VPPWithBatteries({
             <p className="text-sm text-slate-500">{vpp.provider}</p>
             <h3 className="text-lg font-bold text-slate-800">{vpp.name}</h3>
           </div>
-          <IncentiveBadges incentives={vpp.incentives} showDetail />
+          <StatusBadge status={vpp.status} />
         </div>
         <p className="text-sm text-slate-600 mt-2">{vpp.description}</p>
-        <div className="flex items-center gap-3 mt-2 flex-wrap">
-          {vpp.incentive_summary && (
-            <p className="text-sm font-medium text-blue-700">{vpp.incentive_summary}</p>
-          )}
-          {vpp.flexibility_rating && (
-            <FlexibilityRating
-              rating={vpp.flexibility_rating}
-              details={vpp.flexibility_details}
-            />
-          )}
+        <div className="mt-2">
+          <WhoCanJoin vpp={vpp} />
+        </div>
+        {vpp.customer_cost && (
+          <p className="text-sm font-medium text-blue-700 mt-2">What you pay: {vpp.customer_cost}</p>
+        )}
+        {vpp.extra_note && <p className="text-xs text-slate-500 mt-2">{vpp.extra_note}</p>}
+        {vpp.buyer_note && <p className="text-xs text-slate-500 mt-2">{vpp.buyer_note}</p>}
+        <div className="flex items-center gap-3 mt-3 flex-wrap">
+          <FlexibilityRating rating={vpp.flexibility_rating} details={vpp.flexibility_details} />
+          <a
+            href={vpp.website_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-medium text-blue-700 underline"
+          >
+            Learn More
+          </a>
+          <LastChecked vpp={vpp} />
         </div>
       </div>
 
@@ -224,10 +214,11 @@ function VPPWithBatteries({
                 <BatteryPartnerCard
                   key={battery.id}
                   battery={battery}
-                  purchaseIncentives={purchaseIncentives}
-                  ongoingIncentives={ongoingIncentives}
+                  vpp={vpp}
+                  state={userSetup.state}
                   isRecommended={isRecommended}
-                  annualBatterySavings={savings?.annualSavings ?? 0}
+                  yearlyBillSavings={savings?.annualSavings ?? 0}
+                  billSavingsUnknown={userSetup.hasSolar && userSetup.state !== '' && !savings}
                 />
               )
             })}

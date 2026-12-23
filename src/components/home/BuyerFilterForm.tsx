@@ -23,7 +23,8 @@ export default function BuyerFilterForm({ setup, onSetupChange }: BuyerFilterFor
 
     // If zip changed, auto-resolve the state
     if (field === 'zip' && typeof value === 'string') {
-      newSetup.state = getStateFromZip(value)
+      // A full zip is needed to know the utility
+      newSetup.state = value.length === 5 ? getStateFromZip(value) : ''
     }
 
     onSetupChange(newSetup)
@@ -44,6 +45,7 @@ export default function BuyerFilterForm({ setup, onSetupChange }: BuyerFilterFor
           <input
             id="buyer-zip"
             type="text"
+            inputMode="numeric"
             maxLength={5}
             placeholder="e.g. 80202"
             value={setup.zip}
@@ -57,7 +59,7 @@ export default function BuyerFilterForm({ setup, onSetupChange }: BuyerFilterFor
           {stateName && (
             <p className="text-xs text-emerald-600 font-medium mt-0.5">{stateName}</p>
           )}
-          {setup.zip.length >= 3 && !setup.state && (
+          {setup.zip.length === 5 && !setup.state && (
             <p className="text-xs text-red-500 mt-0.5">Not recognized</p>
           )}
         </div>
@@ -89,7 +91,8 @@ export default function BuyerFilterForm({ setup, onSetupChange }: BuyerFilterFor
                 step={0.5}
                 value={setup.solarSize}
                 onChange={(e) => updateField('solarSize', Number(e.target.value))}
-                className="w-16 md:w-20 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                aria-label="Solar system size in kW"
+                className="w-28 md:w-36 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
               />
               <span className="text-xs font-bold text-emerald-700 whitespace-nowrap">{setup.solarSize} kW</span>
             </div>

@@ -14,6 +14,9 @@
 
 // 3-digit zip prefix → 2-letter state code
 const ZIP_PREFIX_TO_STATE: Record<string, string> = {
+  // Puerto Rico (PR)
+  '006': 'PR', '007': 'PR', '009': 'PR',
+
   // Alabama (AL)
   '350': 'AL', '351': 'AL', '352': 'AL', '354': 'AL', '355': 'AL',
   '356': 'AL', '357': 'AL', '358': 'AL', '359': 'AL', '360': 'AL',
@@ -308,7 +311,7 @@ const STATE_NAMES: Record<string, string> = {
   MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada',
   NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York',
   NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
-  OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
+  OR: 'Oregon', PA: 'Pennsylvania', PR: 'Puerto Rico', RI: 'Rhode Island', SC: 'South Carolina',
   SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
   VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
 }

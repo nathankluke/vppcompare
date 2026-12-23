@@ -15,6 +15,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import BoltLogo from '@/components/ui/BoltLogo'
 
 export default function Navbar() {
   // Track whether the mobile menu is open or closed
@@ -35,10 +36,9 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
 
           {/* ---- Logo / Site Name ---- */}
-          <Link href="/" className="flex items-center space-x-2">
-            {/* Lightning bolt icon for the logo */}
-            <span className="text-2xl">&#9889;</span>
-            <span className="text-xl font-bold tracking-tight">VPPCompare</span>
+          <Link href="/" className="flex items-center space-x-1.5">
+            <BoltLogo className="w-8 h-8" />
+            <span className="text-xl font-bold tracking-tight">VPPcompare</span>
           </Link>
 
           {/* ---- Desktop Navigation Links (hidden on mobile) ---- */}

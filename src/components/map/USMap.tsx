@@ -13,6 +13,7 @@
 
 import { useState, memo } from 'react'
 import dynamic from 'next/dynamic'
+import { getStateName } from '@/lib/zipToState'
 
 // Dynamically import react-simple-maps to avoid SSR issues
 const ComposableMap = dynamic(
@@ -43,22 +44,7 @@ const FIPS_TO_STATE: Record<string, string> = {
   '39': 'OH', '40': 'OK', '41': 'OR', '42': 'PA', '44': 'RI',
   '45': 'SC', '46': 'SD', '47': 'TN', '48': 'TX', '49': 'UT',
   '50': 'VT', '51': 'VA', '53': 'WA', '54': 'WV', '55': 'WI',
-  '56': 'WY',
-}
-
-// State code → full state name
-const STATE_NAMES: Record<string, string> = {
-  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
-  CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia',
-  FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois',
-  IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana',
-  ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota',
-  MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada',
-  NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York',
-  NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
-  OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
-  SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
-  VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+  '56': 'WY', '72': 'PR',
 }
 
 interface USMapProps {
@@ -70,64 +56,84 @@ interface USMapProps {
 function USMapComponent({ statesWithVPPs, selectedState, onStateClick }: USMapProps) {
   const [hoveredState, setHoveredState] = useState<string | null>(null)
 
+  const renderPlace = (geo: { id: string; rsmKey: string }) => {
+    const stateCode = FIPS_TO_STATE[geo.id] || ''
+    const isHovered = hoveredState === stateCode
+
+    let fill = isHovered ? '#cbd5e1' : '#e2e8f0' // slate (no VPP)
+    if (statesWithVPPs.has(stateCode)) {
+      fill = selectedState === stateCode ? '#1e3a5f' : isHovered ? '#2563eb' : '#1e40af'
+    }
+
+    return (
+      <Geography
+        key={geo.rsmKey}
+        geography={geo}
+        fill={fill}
+        stroke="#ffffff"
+        strokeWidth={0.5}
+        style={{
+          default: { outline: 'none' },
+          hover: { outline: 'none', cursor: 'pointer' },
+          pressed: { outline: 'none' },
+        }}
+        onMouseEnter={() => setHoveredState(stateCode)}
+        onMouseLeave={() => setHoveredState(null)}
+        onClick={() => onStateClick(stateCode, getStateName(stateCode))}
+      />
+    )
+  }
+
   return (
     <div className="w-full max-w-4xl mx-auto">
       {/* Hovered state name tooltip */}
       <div className="text-center h-8 mb-2">
         {hoveredState && (
           <span className="text-sm font-medium text-slate-600">
-            {STATE_NAMES[hoveredState] || hoveredState}
-            {statesWithVPPs.has(hoveredState) ? ' — Click to see programs' : ' — Coming soon'}
+            {getStateName(hoveredState)}
+            {statesWithVPPs.has(hoveredState) ? ' — Click to see programs' : ' — No open programs yet'}
           </span>
         )}
       </div>
 
-      <ComposableMap
-        projection="geoAlbersUsa"
-        projectionConfig={{ scale: 1000 }}
-        style={{ width: '100%', height: 'auto' }}
-      >
-        <Geographies geography={GEO_URL}>
-          {({ geographies }: { geographies: Array<{ id: string; rsmKey: string }> }) =>
-            geographies.map((geo) => {
-              const fips = geo.id
-              const stateCode = FIPS_TO_STATE[fips] || ''
-              const hasVPP = statesWithVPPs.has(stateCode)
-              const isSelected = selectedState === stateCode
-              const isHovered = hoveredState === stateCode
+      <div className="relative">
+        <ComposableMap
+          projection="geoAlbersUsa"
+          projectionConfig={{ scale: 1000 }}
+          style={{ width: '100%', height: 'auto' }}
+        >
+          <Geographies geography={GEO_URL}>
+            {({ geographies }: { geographies: Array<{ id: string; rsmKey: string }> }) =>
+              // The US projection has no room for territories, so they'd draw nothing
+              geographies.filter((geo) => geo.id in FIPS_TO_STATE && geo.id !== '72').map(renderPlace)
+            }
+          </Geographies>
+        </ComposableMap>
 
-              // Determine fill color
-              let fill = '#e2e8f0' // slate-200 (no VPP)
-              if (hasVPP) {
-                fill = isSelected ? '#1e3a5f' : isHovered ? '#2563eb' : '#1e40af' // blue shades
-              } else if (isHovered) {
-                fill = '#cbd5e1' // slate-300
+        {/* Puerto Rico in its own inset, like Alaska and Hawaii */}
+        <div className="absolute bottom-0 right-0 w-[16%] translate-y-1/4 text-center">
+          <ComposableMap
+            projection="geoMercator"
+            projectionConfig={{ center: [-66.4, 18.22], scale: 5200 }}
+            width={200}
+            height={80}
+            style={{ width: '100%', height: 'auto' }}
+          >
+            <Geographies geography={GEO_URL}>
+              {({ geographies }: { geographies: Array<{ id: string; rsmKey: string }> }) =>
+                geographies.filter((geo) => geo.id === '72').map(renderPlace)
               }
-
-              return (
-                <Geography
-                  key={geo.rsmKey}
-                  geography={geo}
-                  fill={fill}
-                  stroke="#ffffff"
-                  strokeWidth={0.5}
-                  style={{
-                    default: { outline: 'none' },
-                    hover: { outline: 'none', cursor: 'pointer' },
-                    pressed: { outline: 'none' },
-                  }}
-                  onMouseEnter={() => setHoveredState(stateCode)}
-                  onMouseLeave={() => setHoveredState(null)}
-                  onClick={() => {
-                    const name = STATE_NAMES[stateCode] || stateCode
-                    onStateClick(stateCode, name)
-                  }}
-                />
-              )
-            })
-          }
-        </Geographies>
-      </ComposableMap>
+            </Geographies>
+          </ComposableMap>
+          <button
+            type="button"
+            onClick={() => onStateClick('PR', getStateName('PR'))}
+            className="text-[10px] sm:text-xs whitespace-nowrap text-slate-600 hover:underline cursor-pointer"
+          >
+            Puerto Rico
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

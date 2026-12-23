@@ -1,7 +1,7 @@
 // =============================================================================
 // How It Works Page — src/app/how-it-works/page.tsx
 // =============================================================================
-// Explains what VPPCompare does, how to use it, and what a VPP is.
+// Explains what VPPcompare does, how to use it, and what a VPP is.
 // This page helps users who are new to Virtual Power Plants.
 // =============================================================================
 
@@ -11,7 +11,7 @@ import Button from '@/components/ui/Button'
 
 export const metadata: Metadata = {
   title: 'How It Works — What Is a Virtual Power Plant?',
-  description: 'Learn how Virtual Power Plants work, how to earn money from your home battery, and how VPPCompare helps you find the best VPP program for your setup.',
+  description: 'Learn how Virtual Power Plants work, how to earn money from your home battery, and how VPPcompare helps you find the best VPP program for your setup.',
   alternates: { canonical: '/how-it-works' },
 }
 
@@ -23,7 +23,7 @@ export default function HowItWorksPage() {
         {/* ---- Page Heading ---- */}
         <div className="text-center mb-14">
           <h1 className="text-4xl font-bold text-slate-800 mb-4">
-            How VPPCompare Works
+            How VPPcompare Works
           </h1>
           <p className="text-lg text-slate-500 max-w-2xl mx-auto">
             We make it easy to find, compare, and choose the right Virtual Power
@@ -49,7 +49,7 @@ export default function HowItWorksPage() {
                 <p className="text-slate-500 leading-relaxed">
                   Visit our Compare page to see all Virtual Power Plant programs
                   currently available in the United States. Each listing includes the
-                  provider name, feed-in rate, signup bonus, supported battery
+                  provider name, yearly earnings, supported battery
                   brands, and which states the program operates in.
                 </p>
               </div>
@@ -66,8 +66,8 @@ export default function HowItWorksPage() {
                 </h3>
                 <p className="text-slate-500 leading-relaxed">
                   Use the filter bar to narrow results by your state (e.g. CO,
-                  CA, TX). Sort by feed-in rate to find the highest paying
-                  program, or by signup bonus if you want the best upfront deal.
+                  CA, TX). Sort by yearly earnings to find the highest paying
+                  program. Buying a new battery? Choose &quot;I Need a Battery&quot; on the home page.
                 </p>
               </div>
             </div>
@@ -102,7 +102,7 @@ export default function HowItWorksPage() {
                 <p className="text-slate-500 leading-relaxed">
                   Once you have found the VPP that suits your needs, click the
                   &quot;Learn More&quot; button to visit the provider&apos;s website
-                  directly. You sign up with the provider — VPPCompare is a free
+                  directly. You sign up with the provider — VPPcompare is a free
                   comparison tool and does not handle signups.
                 </p>
               </div>
@@ -127,8 +127,8 @@ export default function HowItWorksPage() {
             <p>
               When you join a VPP, your home battery can export stored energy
               back to the grid during periods of high demand. In return, you
-              receive credits on your electricity bill, higher feed-in rates, or
-              signup bonuses from the VPP provider.
+              receive credits on your electricity bill, yearly payments, or an
+              upfront rebate from the VPP provider.
             </p>
             <p>
               VPPs help stabilize the electricity grid, reduce reliance on

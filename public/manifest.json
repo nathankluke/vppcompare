@@ -1,6 +1,6 @@
 {
-  "name": "VPPCompare — Virtual Power Plant Comparison",
-  "short_name": "VPPCompare",
+  "name": "VPPcompare — Virtual Power Plant Comparison",
+  "short_name": "VPPcompare",
   "description": "Compare Virtual Power Plant programs, battery compatibility, and earnings across the US.",
   "start_url": "/",
   "display": "standalone",
