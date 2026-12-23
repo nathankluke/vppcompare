@@ -7,7 +7,8 @@
 //   2. Update last_checked every time, even if nothing changed.
 //   3. Set service_area, so only people the program serves see it for their zip.
 //   4. If pay isn't published, use null. Never enter a guess.
-//   5. Run "npm test" before opening a pull request.
+//   5. If a text mentions the pay, change it too. The tests compare them.
+//   6. Run "npm test" before opening a pull request.
 // =============================================================================
 
 import { TEXAS_CHOICE } from '../lib/serviceArea.ts'
@@ -75,6 +76,7 @@ export const programs: VPP[] = [
     time_limit: {
       text: 'Paid for your first five years',
     },
+    other_amounts: [1000, 500],
   },
   {
     id: 'connectedsolutions',
@@ -162,6 +164,7 @@ export const programs: VPP[] = [
     source_url: 'https://www.tesla.com/support/energy/virtual-power-plant/ess-ct',
     last_checked: '2026-12-23',
     verified: true,
+    other_amounts: [30, 130],
   },
   {
     id: 'tesla-smud',
@@ -189,6 +192,7 @@ export const programs: VPP[] = [
     source_url: 'https://www.tesla.com/support/energy/virtual-power-plant/smud',
     last_checked: '2026-12-23',
     verified: true,
+    other_amounts: [5400],
   },
   {
     id: 'tesla-california-elrp',
@@ -220,6 +224,7 @@ export const programs: VPP[] = [
       text: 'State pilot, runs through 2027',
       extension: 'an extension to 2029 has been reported, but we couldn’t confirm it',
     },
+    other_amounts: [2],
   },
   {
     id: 'sunrun-calready',
@@ -276,6 +281,7 @@ export const programs: VPP[] = [
     source_url: 'https://www.havenenergy.com',
     last_checked: '2026-12-23',
     verified: false,
+    other_amounts: [125],
   },
   {
     id: 'sunrun-pge-save',
@@ -305,6 +311,7 @@ export const programs: VPP[] = [
       'https://investors.sunrun.com/news-events/press-releases/detail/362/sunrun-and-pge-dispatch-energy-from-northern-california',
     last_checked: '2026-12-23',
     verified: false,
+    other_amounts: [150],
   },
   {
     id: 'tesla-gvec',
@@ -478,6 +485,7 @@ export const programs: VPP[] = [
     source_url: 'https://greenmountainpower.com/rebates-programs/home-energy-storage/bring-your-own-device/',
     last_checked: '2026-12-23',
     verified: true,
+    other_amounts: [950, 10500, 100],
   },
   {
     id: 'wattsmart-battery',
@@ -560,6 +568,7 @@ export const programs: VPP[] = [
     flexibility_details: 'Runs every day for the two hours you choose. You decide how many kW to commit.',
     website_url: 'https://www.hawaiianelectric.com/products-and-services/customer-incentive-programs/bring-your-own-device-plus',
     source_url: 'https://www.hawaiianelectric.com/products-and-services/customer-incentive-programs/bring-your-own-device-plus',
+    other_amounts: [800],
   },
   {
     ...teslaUtility,
@@ -588,6 +597,7 @@ export const programs: VPP[] = [
     ],
     website_url: 'https://lumapr.com/battery-demand-response/?lang=en',
     source_url: 'https://energia.pr.gov/wp-content/uploads/sites/7/2026/03/20260302-MI20220001-3Year-Plan.pdf',
+    other_amounts: [1.25, 300],
   },
   {
     ...teslaUtility,
@@ -666,6 +676,7 @@ export const programs: VPP[] = [
     },
     website_url: 'https://www.sonnenusa.com/virtual-power-plant/sonnenconnect-california-vpp',
     source_url: 'https://www.sonnenusa.com/virtual-power-plant/sonnenconnect-california-vpp',
+    other_amounts: [2100],
   },
   {
     ...teslaUtility,
@@ -756,6 +767,7 @@ export const programs: VPP[] = [
     flexibility_details: 'Your backup reserve is fixed at 20% during events.',
     website_url: `${TESLA_VPP}/avaenergy-BESS`,
     source_url: `${TESLA_VPP}/avaenergy-BESS`,
+    other_amounts: [500],
   },
   {
     ...teslaUtility,
@@ -782,6 +794,7 @@ export const programs: VPP[] = [
     flexibility_details: 'Half of the battery is used every weekday evening, for your home first.',
     website_url: 'https://sdcommunitypower.org/programs/solar-battery-savings/',
     source_url: 'https://sdcommunitypower.org/programs/solar-battery-savings/',
+    other_amounts: [0.1],
   },
   {
     ...teslaUtility,
@@ -799,6 +812,7 @@ export const programs: VPP[] = [
     buyer_note: 'The rebate for a new battery comes from San Jose’s EcoHome program and requires joining Peak Rewards.',
     website_url: `${TESLA_VPP}/sjce-bess`,
     source_url: `${TESLA_VPP}/sjce-bess`,
+    other_amounts: [8],
   },
   {
     ...teslaUtility,
@@ -814,6 +828,7 @@ export const programs: VPP[] = [
     extra_note: 'Also pays $140 per Powerwall once your battery passes PG&E’s tests. PG&E decides who qualifies for the yearly part.',
     website_url: `${TESLA_VPP}/pge-share`,
     source_url: `${TESLA_VPP}/pge-share`,
+    other_amounts: [140],
   },
   {
     ...teslaUtility,
@@ -874,6 +889,7 @@ export const programs: VPP[] = [
     extra_note: 'Range shown is for a Powerwall 3. It depends on how many events are called.',
     website_url: `${TESLA_VPP}/seco`,
     source_url: `${TESLA_VPP}/seco`,
+    other_amounts: [0.3],
   },
   {
     ...teslaUtility,
@@ -1154,6 +1170,7 @@ export const programs: VPP[] = [
     flexibility_details: 'Your backup reserve is set to 20% during events.',
     website_url: `${TESLA_VPP}/vec`,
     source_url: `${TESLA_VPP}/vec`,
+    other_amounts: [633],
   },
   {
     ...teslaUtility,
@@ -1196,6 +1213,7 @@ export const programs: VPP[] = [
     ],
     website_url: `${TESLA_VPP}/pge-smart-battery-pilot`,
     source_url: `${TESLA_VPP}/pge-smart-battery-pilot`,
+    other_amounts: [1.7],
   },
   {
     ...teslaUtility,
@@ -1246,6 +1264,7 @@ export const programs: VPP[] = [
     ],
     website_url: 'https://www.pse.com/en/rebates/PSE-flex/flex-batteries',
     source_url: 'https://www.pse.com/en/rebates/PSE-flex/flex-batteries',
+    other_amounts: [0.5],
   },
   {
     ...teslaUtility,
@@ -1353,6 +1372,7 @@ export const programs: VPP[] = [
     verified: false,
     website_url: 'https://www.cesa.org/projects/energy-storage-policy-for-states/virtual-power-plant-programs-summary-table/',
     source_url: 'https://www.cesa.org/projects/energy-storage-policy-for-states/virtual-power-plant-programs-summary-table/',
+    other_amounts: [300],
   },
   {
     ...teslaUtility,

@@ -5,6 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { programs } from '../src/data/programs.ts'
 import { batteries, OWNER_BATTERIES, findOwnerBattery } from '../src/data/batteries.ts'
+import { siteFacts } from '../src/lib/siteFacts.ts'
 import { lookupZip, servesZip, UTILITY_NAMES } from '../src/lib/serviceArea.ts'
 import { getStateFromZip } from '../src/lib/zipToState.ts'
 import { getStatePages, stateFaq, stateSummary } from '../src/lib/statePages.ts'
@@ -215,4 +216,29 @@ test('every state with an open or upcoming program gets one page with clean text
     const text = [stateSummary(page), ...stateFaq(page).map((f) => f.answer)].join(' ')
     assert.doesNotMatch(text, /undefined|NaN|null|upfront|rebate/i, page.name)
   }
+})
+
+test('dollar amounts in program texts match the pay data', () => {
+  const numbers = (value) =>
+    typeof value === 'number' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(numbers) : []
+  for (const p of programs) {
+    const { spec } = exampleBattery(p)
+    const pay = numbers([p.ongoing, p.upfront, yearlyEarnings(p, spec), upfrontPayment(p, spec)])
+    // Texts may also give the pay per month, quarter or half year
+    const allowed = new Set([...pay.flatMap((n) => [n, n / 12, n / 4, n / 2]), ...(p.other_amounts ?? [])])
+    const text = [p.description, p.extra_note, p.buyer_note].join(' ')
+    for (const [shown, digits] of text.matchAll(/\$([\d,]+(?:\.\d+)?)/g)) {
+      const amount = Number(digits.replaceAll(',', ''))
+      assert.ok(
+        [...allowed].some((n) => Math.abs(n - amount) < 0.01),
+        `${p.id}: the text says ${shown}, but that isn't in upfront, ongoing or other_amounts`,
+      )
+    }
+  }
+})
+
+test('facts used in running text are filled in', () => {
+  assert.doesNotMatch(JSON.stringify(siteFacts), /undefined|NaN|null|Infinity/)
+  assert.ok(siteFacts.lowestPay < siteFacts.average && siteFacts.average < siteFacts.highestPay)
+  assert.ok(siteFacts.otherBatteries.length === 3 && siteFacts.otherBrands.length > 0)
 })

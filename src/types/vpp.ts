@@ -107,6 +107,13 @@ export interface VPP {
   /** Battery used for estimates when the program doesn't take a Powerwall 3 */
   example_battery?: { label: string; spec: BatterySpec }
 
+  /**
+   * Dollar amounts in the texts above that aren't part of upfront or ongoing.
+   * npm test compares every other amount with the pay data, so a text can't
+   * go stale unnoticed when the pay changes.
+   */
+  other_amounts?: number[]
+
   flexibility_rating: 'low' | 'medium' | 'high'
   flexibility_details: string
   compatible_batteries: CompatibleBattery[]

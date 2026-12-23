@@ -2,16 +2,14 @@
 // FAQ Data
 // =============================================================================
 // Questions and answers about Virtual Power Plants.
-// Used by the FAQSection component on the homepage.
+// Used by the FAQSection component on the homepage. Numbers, names and lists
+// come from src/lib/siteFacts.ts, so don't type them in here.
 // =============================================================================
 
-import { programs } from '@/data/programs'
-import { averageYearlyEarnings } from './earnings'
-import { openStates } from './programs'
-import { getStateName } from './zipToState'
+import { listText, siteFacts } from './siteFacts'
 
-const { average, programCount } = averageYearlyEarnings(programs)
-const stateNames = [...openStates(programs)].map(getStateName).sort()
+const facts = siteFacts
+const dollars = (n: number) => `$${n.toLocaleString('en-US')}`
 
 export interface FAQItem {
   question: string
@@ -27,12 +25,12 @@ export const faqItems: FAQItem[] = [
   {
     question: 'How much money can I earn from a VPP?',
     answer:
-      `On average about $${average.toLocaleString('en-US')} a year, across the ${programCount} open programs that publish their pay. That is for one Powerwall 3, and programs range from under $100 to about $1,000. For example, ConnectedSolutions in Massachusetts works out to about $800–$1,000, SMUD in Sacramento pays $440, and Xcel Energy in Colorado pays $100 for five years. Some programs also pay a one-time amount when you install a new battery. Your own earnings depend on your battery and how many events are called.`,
+      `On average about ${dollars(facts.average)} a year, across the ${facts.programCount} open programs that publish their pay. That is usually for one Powerwall 3. Programs range from about ${dollars(facts.lowestPay)} to ${dollars(facts.highestPay)} a year. Examples are ${facts.payExamples}. Some programs also pay a one-time amount when you install a new battery. Your own earnings depend on your battery and how many events are called.`,
   },
   {
     question: 'Do I need a specific battery to join a VPP?',
     answer:
-      'Each VPP program supports specific battery brands. Tesla Powerwall is the most widely supported, but many programs also work with Enphase, Sonnen, SolarEdge, Generac, and Franklin batteries. Use our filter above to check which programs support your battery.',
+      `Each program supports specific battery brands. ${facts.topBrand} is the most widely supported, and some programs also work with ${listText(facts.otherBrands, 'or')} batteries. Choose your battery above to see which programs support it.`,
   },
   {
     question: 'Will my battery run out during a VPP event?',
@@ -42,12 +40,12 @@ export const faqItems: FAQItem[] = [
   {
     question: 'Do I need solar panels to join a VPP?',
     answer:
-      'Not always. Some VPP programs require solar panels (since they help recharge your battery), but others work with standalone batteries that charge from the grid during off-peak hours. Check each program\'s requirements in our comparison.',
+      `Usually not. Of the ${facts.openCount} open programs we list, ${facts.solarRequiredCount} require solar panels. The others don’t say that solar is required, and a battery can also charge from the grid. Check each program’s requirements in our comparison.`,
   },
   {
     question: 'Is joining a VPP free?',
     answer:
-      'Most VPP programs are free to join — you just need a compatible battery already installed. Some companies, like Base Power in Texas, install and own the battery for you and charge an installation fee plus a monthly fee.',
+      `Most programs are free to join. You just need a compatible battery already installed. Others provide the battery themselves and charge a monthly fee${facts.installerNames.length > 0 ? `, such as ${listText(facts.installerNames)}` : ''}.`,
   },
   {
     question: 'How often does my battery get dispatched?',
@@ -57,12 +55,12 @@ export const faqItems: FAQItem[] = [
   {
     question: 'Which states have VPP programs?',
     answer:
-      `We list open programs in ${stateNames.length} places: ${stateNames.join(', ')}. Most are limited to one utility’s customers, so check who can join. Our US Map page shows the programs in each state.`,
+      `We list open programs in ${facts.placeNames.length} places: ${facts.placeNames.join(', ')}. Most are limited to one utility’s customers, so check who can join. Our US Map page shows the programs in each state.`,
   },
   {
     question: 'What is the best home battery to buy for a VPP?',
     answer:
-      'It depends on your budget and which programs you can join. The Tesla Powerwall 3 (13.5 kWh, roughly $11,500–$15,400 installed) works with the most programs. Alternatives include the Enphase IQ 5P (5 kWh, roughly $5,500–$7,500), the Enphase IQ 10T (10 kWh, roughly $7,800–$10,000) and the Sonnen Core+ (10 kWh, roughly $12,000–$16,000). Use "I Need a Battery" above to see which ones work with programs in your state.',
+      `It depends on your budget and which programs you can join. The ${facts.topBattery} works with the most programs we list. Alternatives include the ${listText(facts.otherBatteries)}. Use "I Need a Battery" above to see which ones work with programs in your state.`,
   },
   {
     question: 'Is there still a 30% federal tax credit for home batteries?',
@@ -77,7 +75,7 @@ export const faqItems: FAQItem[] = [
   {
     question: 'What is the difference between upfront payments and yearly earnings?',
     answer:
-      'Upfront payments are one-time amounts for installing a new battery, like Xcel Energy\'s $250 per kW (up to $5,000) in Colorado. Yearly earnings are what you get for taking part, either as a fixed amount or based on how much power your battery delivers. If you already own a battery, you usually only get the yearly earnings.',
+      'Upfront payments are one-time amounts for installing a new battery, often based on its power or size. Yearly earnings are what you get for taking part, either as a fixed amount or based on how much power your battery delivers. If you already own a battery, you usually only get the yearly earnings.',
   },
   {
     question: 'What is interconnection and why do I need it for my solar or battery system?',

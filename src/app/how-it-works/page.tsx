@@ -5,6 +5,7 @@
 // This page helps users who are new to Virtual Power Plants.
 // =============================================================================
 
+import { listText, siteFacts } from '@/lib/siteFacts'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Button from '@/components/ui/Button'
@@ -142,20 +143,22 @@ export default function HowItWorksPage() {
             </h3>
             <ul className="list-disc list-inside space-y-2">
               <li>
-                <strong>Solar panels</strong> — most VPPs require an existing
-                rooftop solar system.
+                <strong>Solar panels, sometimes</strong> — {siteFacts.solarRequiredCount} of
+                the {siteFacts.openCount} open programs we list require them.
               </li>
               <li>
-                <strong>Home battery</strong> — a compatible battery (e.g.
-                Tesla Powerwall, Enphase, Generac) is usually required.
+                <strong>Home battery</strong> — a compatible battery (e.g.{' '}
+                {listText([siteFacts.topBrand, ...siteFacts.otherBrands.slice(0, 2)], 'or')}) is usually
+                required.
               </li>
               <li>
                 <strong>Internet connection</strong> — the VPP software needs to
                 communicate with your battery in real time.
               </li>
               <li>
-                <strong>Eligible location</strong> — VPP programs are available
-                in specific US states. Colorado has several active programs.
+                <strong>Eligible location</strong> — we list open programs in{' '}
+                {siteFacts.placeNames.length} states and territories, and most serve one
+                utility&apos;s customers.
               </li>
             </ul>
           </div>

@@ -117,7 +117,7 @@ export default function VPPTable({ vpps, state }: VPPTableProps) {
         </tbody>
       </table>
       <p className="px-4 py-3 text-xs text-slate-500">
-        Yearly figures are estimates for one Powerwall 3, or a sonnen or Enphase battery where a program only takes those. An asterisk means the pay or program has an end date. A dash means none or not published.
+        Yearly figures are estimates for one Powerwall 3, or another battery where a program doesn’t take it. An asterisk means the pay or program has an end date. A dash means none or not published.
       </p>
     </div>
   )

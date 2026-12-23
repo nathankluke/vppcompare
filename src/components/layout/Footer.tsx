@@ -69,7 +69,7 @@ export default function Footer() {
 
         {/* ---- Bottom Row: Copyright ---- */}
         <div className="text-center text-sm text-slate-400">
-          <p>&copy; 2026 VPPcompare.com. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} VPPcompare.com. All rights reserved.</p>
           <p className="mt-1">
             Helping you find the best Virtual Power Plant programs.
           </p>

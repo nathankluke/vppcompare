@@ -75,12 +75,19 @@ flowchart TD
 | Electricity rates by state | `src/lib/stateEnergyRates.ts` |
 | Homepage questions and answers | `src/lib/faqData.ts` |
 
+### What updates itself
+
+Change a program or battery, and these follow without further edits: the homepage counts and average, amounts and names in the FAQ, every card and table, sorting, the map, state pages, the sitemap and the link preview image.
+
+A program's own texts are written by hand. If one mentions an amount that no longer matches the pay, the tests fail. They run before every build, so a mismatch can't go live.
+
 ## Calculations
 
 | File in `src/lib/` | Does |
 |---|---|
 | `earnings.ts` | Yearly pay, upfront payments, payback, site-wide average |
 | `serviceArea.ts` | Matches zips to utilities and programs |
+| `siteFacts.ts` | Numbers and names used in the FAQ and other text |
 | `statePages.ts` | Writes the text on state pages from the data |
 | `programs.ts` | Sorting, and which states have open programs |
 | `zipToState.ts` | Zip to state, state names |
