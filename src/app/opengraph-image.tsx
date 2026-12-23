@@ -1,7 +1,7 @@
 // =============================================================================
 // Open Graph Image — auto-generated at /opengraph-image
 // =============================================================================
-// Next.js generates this image dynamically for social media previews.
+// Next.js generates this image at build time for social media previews.
 // Shows up when the site is shared on Facebook, LinkedIn, Slack, iMessage, etc.
 // =============================================================================
 
@@ -10,8 +10,6 @@ import { programs } from '@/data/programs'
 import { batteries } from '@/data/batteries'
 import { openStates } from '@/lib/programs'
 import { BOLT_COLOR, BOLT_PATH, BOLT_VIEWBOX } from '@/components/ui/BoltLogo'
-
-export const runtime = 'edge'
 
 export const alt = 'VPPcompare — Compare Virtual Power Plant Programs in the USA'
 export const size = { width: 1200, height: 630 }
