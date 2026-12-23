@@ -7,7 +7,7 @@
 
 interface HeroSectionProps {
   vppCount: number
-  stateCount: number
+  stateCount: number // Not counting Puerto Rico
 }
 
 export default function HeroSection({ vppCount, stateCount }: HeroSectionProps) {
@@ -29,7 +29,7 @@ export default function HeroSection({ vppCount, stateCount }: HeroSectionProps) 
         <div className="inline-flex items-center gap-2 bg-blue-900/50 border border-blue-600 rounded-full px-4 py-1.5">
           <span className="text-blue-200 text-sm">
             Comparing <strong className="text-white">{vppCount}</strong> open programs
-            across <strong className="text-white">{stateCount}</strong> states
+            across <strong className="text-white">{stateCount}</strong> states and Puerto Rico
           </span>
         </div>
       </div>

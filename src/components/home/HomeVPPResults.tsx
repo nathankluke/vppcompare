@@ -13,8 +13,7 @@
 'use client'
 
 import { VPP, UserSetup } from '@/types/vpp'
-import { OWNER_BATTERIES } from '@/data/batteries'
-import { specFromCapacity } from '@/lib/earnings'
+import { findOwnerBattery } from '@/data/batteries'
 import { sortByValue } from '@/lib/programs'
 import { getStateName } from '@/lib/zipToState'
 import VPPCard from '@/components/vpp/VPPCard'
@@ -60,7 +59,10 @@ function getCompatibility(vpp: VPP, setup: UserSetup): {
     const isSupported = supported.some(
       (b) => b.includes(userBrand) || userBrand.includes(b)
     )
-    if (!isSupported && vpp.battery_brands_supported.length > 0) {
+    if (!isSupported && vpp.brands_incomplete) {
+      reasons.push(`We only confirmed ${vpp.battery_brands_supported.join(', ')}. Ask the utility about your battery`)
+      hasIssue = true
+    } else if (!isSupported && vpp.battery_brands_supported.length > 0) {
       reasons.push(`${setup.batteryBrand} may not be supported`)
       hasMajorIssue = true
     }
@@ -87,10 +89,13 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
   const ownerVPPs = vpps.filter((vpp) => !vpp.buyer_only)
 
   // Turn the chosen brand and capacity into units and power (kW)
-  const unit =
-    OWNER_BATTERIES.find((b) => b.label === userSetup.batteryBrand) ?? OWNER_BATTERIES[0]
-  const battery = specFromCapacity(unit.unitKwh, unit.unitKw, userSetup.batteryCapacity)
-  const batteryLabel = `your ${userSetup.batteryCapacity} kWh battery`
+  const { sizes, index } = findOwnerBattery(userSetup.batteryBrand, userSetup.batteryCapacity)
+  const size = sizes[index]
+  const battery = { capacityKwh: size.kwh, powerKw: size.kw, units: size.units }
+  const batteryLabel =
+    userSetup.batteryBrand === "I don't have one yet"
+      ? 'one Powerwall 3'
+      : `your ${size.kwh} kWh battery`
 
   // If no zip entered, show all VPPs with a prompt
   if (!userSetup.state) {
@@ -191,7 +196,7 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {sortedVPPs.map((vpp) => {
           const compat = getCompatibility(vpp, userSetup)
-          const isQualified = compat.status === 'compatible' || compat.status === 'unknown'
+          const isQualified = compat.status !== 'incompatible'
           return (
             <div key={vpp.id}>
               <VPPMatchBadge status={compat.status} reasons={compat.reasons} />

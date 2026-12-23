@@ -3,21 +3,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { programs } from '../src/data/programs.ts'
-import { batteries } from '../src/data/batteries.ts'
+import { batteries, OWNER_BATTERIES, findOwnerBattery } from '../src/data/batteries.ts'
 import {
   REFERENCE_BATTERY as PW3,
+  averageYearlyEarnings,
   deliveredKw,
   estimatePayback,
+  exampleBattery,
+  formatMoney,
   formatYears,
   specFromBattery,
-  specFromCapacity,
   upfrontPayment,
   yearlyEarnings,
 } from '../src/lib/earnings.ts'
 
 const program = (id) => programs.find((p) => p.id === id)
 const battery = (id) => batteries.find((b) => b.id === id)
-const PW2 = specFromCapacity(13.5, 5, 13.5)
+const powerwalls = (units, kw = 11.5) => ({ capacityKwh: 13.5 * units, powerKw: kw * units, units })
+const PW2 = powerwalls(1, 5)
 const exactly = (n) => ({ low: n, high: n })
 
 test('a Powerwall 3 averages 3.6 kW over a three-hour event (Tesla, CT ESS page)', () => {
@@ -36,7 +39,7 @@ test('ConnectedSolutions matches Tesla’s estimates of about $800 in MA and $65
 
 test('GVEC matches Tesla’s table', () => {
   const gvec = program('tesla-gvec')
-  const twoPW3 = specFromCapacity(13.5, 11.5, 27)
+  const twoPW3 = powerwalls(2)
   assert.deepEqual(upfrontPayment(gvec, PW3), exactly(5923)) // $5,922.50
   assert.deepEqual(upfrontPayment(gvec, twoPW3), exactly(8453)) // $8,452.50
   assert.deepEqual(yearlyEarnings(gvec, PW3), exactly(863)) // $862.50
@@ -48,13 +51,70 @@ test('Xcel rebate is paid per kW and capped at $5,000', () => {
   const xcel = program('xcel-renewable-battery-connect')
   assert.deepEqual(upfrontPayment(xcel, PW3), exactly(2875))
   assert.deepEqual(upfrontPayment(xcel, specFromBattery(battery('enphase-iq-5p'))), exactly(960))
-  assert.deepEqual(upfrontPayment(xcel, specFromCapacity(13.5, 11.5, 27)), exactly(5000))
+  assert.deepEqual(upfrontPayment(xcel, powerwalls(2)), exactly(5000))
 })
 
 test('SMUD and Wattsmart caps apply', () => {
-  assert.deepEqual(upfrontPayment(program('tesla-smud'), specFromCapacity(13.5, 11.5, 27)), exactly(6000))
-  assert.deepEqual(yearlyEarnings(program('tesla-smud'), specFromCapacity(13.5, 11.5, 54)), exactly(1320))
+  assert.deepEqual(upfrontPayment(program('tesla-smud'), powerwalls(2)), exactly(6000))
+  assert.deepEqual(yearlyEarnings(program('tesla-smud'), powerwalls(4)), exactly(1320))
   assert.deepEqual(upfrontPayment(program('wattsmart-battery'), PW3), exactly(2000))
+})
+
+test('utility programs match the worked examples on their pages', () => {
+  const yearly = {
+    'aps-storage-rewards': [396, 396], 'srp-battery-partner': [264, 264], 'tep-battery-rewards': [800, 800],
+    'ava-smarthome-battery': [389, 389], 'sawnee-battery': [130, 130], 'entergy-louisiana': [450, 450],
+    'entergy-new-orleans': [600, 600], 'efficiency-maine-battery': [576, 576], 'odec-battery': [540, 540],
+    'jcpl-energy-savings-rewards': [360, 360], 'coned-byob': [360, 360], 'national-grid-ny': [180, 180],
+    'peco-flex-save': [648, 648], 'duke-energy-battery': [624, 624], 'austin-energy-power-partner': [225, 225],
+    'portland-general-smart-battery': [184, 275], 'holy-cross-power-flex': [636, 636],
+    'wattsmart-battery': [100, 100],
+  }
+  for (const [id, [low, high]] of Object.entries(yearly)) {
+    assert.deepEqual(yearlyEarnings(program(id), PW3), { low, high }, id)
+  }
+  const upfront = {
+    'ava-smarthome-battery': 972, 'sdcp-solar-battery-savings': 4725, 'poudre-valley-rea': 690,
+    'odec-battery': 1000, 'alliant-smart-hours': 1350, 'entergy-louisiana': 1000, 'sawnee-battery': 575,
+    'pacific-power-wattsmart': 3000, 'pse-flex-batteries': 1000, 'holy-cross-power-flex': 2500,
+    'mmwec-connected-homes': 1350, 'coned-byob': 3375, 'nyseg-rge-storage': 2700,
+  }
+  for (const [id, high] of Object.entries(upfront)) {
+    assert.equal(upfrontPayment(program(id), PW3).high, high, id)
+  }
+})
+
+test('Rocky Mountain Power pays $1,000 for each home whose batteries are under 10 kW', () => {
+  const sonnen = specFromBattery(battery('sonnen-core-plus'))
+  assert.deepEqual(upfrontPayment(program('wattsmart-battery'), sonnen), exactly(1000))
+  assert.deepEqual(upfrontPayment(program('wattsmart-battery'), powerwalls(3, 5)), exactly(1000))
+})
+
+test('sonnen Massachusetts matches $600–$900 for 20 kWh', () => {
+  const ma = program('sonnenconnect-massachusetts')
+  assert.deepEqual(yearlyEarnings(ma, exampleBattery(ma).spec), { low: 600, high: 900 })
+  assert.equal(formatMoney({ low: 0, high: 720 }), 'Up to $720')
+})
+
+test('average counts each open program with published pay once', () => {
+  const { average, programCount } = averageYearlyEarnings(programs)
+  assert.equal(programCount, programs.filter((p) => p.status === 'open' && p.ongoing).length)
+  assert.ok(average > 200 && average < 600, `average is ${average}`)
+})
+
+test('battery sizes go up, and changing brand picks the closest size', () => {
+  for (const { label, sizes } of OWNER_BATTERIES) {
+    sizes.forEach((size, i) => assert.ok(i === 0 || size.kwh > sizes[i - 1].kwh, label))
+  }
+  const { sizes, index } = findOwnerBattery('Enphase', 13.5)
+  assert.equal(sizes[index].kwh, 15)
+})
+
+test('new-battery money is only described in buyer_note', () => {
+  for (const p of programs) {
+    const shownToEveryone = [p.description, p.extra_note, p.status_note, p.flexibility_details, p.territory].join(' ')
+    assert.doesNotMatch(shownToEveryone, /upfront|rebate/i, p.id)
+  }
 })
 
 test('payback uses no tax credit and runs from best to worst case', () => {
@@ -63,6 +123,8 @@ test('payback uses no tax credit and runs from best to worst case', () => {
   assert.deepEqual(netCost, { low: 10500, high: 14400 })
   assert.equal(formatYears(years), '11 to 15+ years')
   assert.equal(estimatePayback(pw3, null, null).years, null)
+  // "Up to" pay can be zero, so the worst case never pays back
+  assert.equal(formatYears(estimatePayback(pw3, null, { low: 0, high: 1150 }).years), '10 to 15+ years')
 })
 
 test('closed and upcoming programs never show money', () => {

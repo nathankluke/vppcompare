@@ -19,10 +19,9 @@ export function specFromBattery(battery: Battery): BatterySpec {
   return { capacityKwh: battery.capacity_kwh, powerKw: battery.power_kw, units: 1 }
 }
 
-/** Work out units and total power from a brand's single unit and total kWh. */
-export function specFromCapacity(unitKwh: number, unitKw: number, capacityKwh: number): BatterySpec {
-  const units = Math.max(1, Math.round(capacityKwh / unitKwh))
-  return { capacityKwh, powerKw: units * unitKw, units }
+/** The battery an estimate is based on when the visitor hasn't described one. */
+export function exampleBattery(vpp: VPP): { label: string; spec: BatterySpec } {
+  return vpp.example_battery ?? { label: 'one Powerwall 3', spec: REFERENCE_BATTERY }
 }
 
 /**
@@ -42,17 +41,22 @@ export function estimatePayment(
 ): MoneyRange | null {
   if (!payment) return null
 
+  // Apply a program's per-battery and per-household limits
+  const limit = (amount: number, caps: { max_per_battery?: number; cap?: number }) =>
+    Math.round(
+      Math.min(amount, (caps.max_per_battery ?? Infinity) * spec.units, caps.cap ?? Infinity),
+    )
+
   switch (payment.basis) {
     case 'flat':
       return { low: payment.amount, high: payment.amount }
 
+    case 'flat_range':
+      return { low: payment.low, high: payment.high }
+
     case 'per_battery': {
       const units = Math.min(spec.units, payment.max_batteries ?? Infinity)
-      const cap = payment.cap ?? Infinity
-      return {
-        low: Math.round(Math.min(payment.low * units, cap)),
-        high: Math.round(Math.min(payment.high * units, cap)),
-      }
+      return { low: limit(payment.low * units, payment), high: limit(payment.high * units, payment) }
     }
 
     case 'rated_kw': {
@@ -63,14 +67,28 @@ export function estimatePayment(
         total += Math.max(0, upTo - counted) * tier.rate
         counted = Math.max(counted, upTo)
       }
-      const amount = Math.round(Math.min(total, payment.cap ?? Infinity))
+      const amount = limit(total, payment)
       return { low: amount, high: amount }
     }
 
     case 'delivered_kw': {
       const rate = payment.rate_by_state?.[state] ?? payment.rate
       const kw = deliveredKw(spec, payment.event_hours)
-      return { low: Math.round(kw * rate.low), high: Math.round(kw * rate.high) }
+      return { low: limit(kw * rate.low, payment), high: limit(kw * rate.high, payment) }
+    }
+
+    case 'per_kwh': {
+      const kwh = spec.capacityKwh * (payment.usable ? USABLE_SHARE : 1)
+      return {
+        low: limit(kwh * payment.rate.low, payment),
+        high: limit(kwh * payment.rate.high, payment),
+      }
+    }
+
+    case 'flat_by_kw': {
+      const amount =
+        spec.powerKw / spec.units >= payment.threshold_kw ? payment.at_or_above : payment.below
+      return { low: amount, high: amount }
     }
   }
 }
@@ -111,13 +129,30 @@ export function estimatePayback(
     high: (yearly?.high ?? 0) + yearlyBillSavings,
   }
   const years =
-    yearlyValue.low > 0
+    yearlyValue.high > 0
       ? { low: netCost.low / yearlyValue.high, high: netCost.high / yearlyValue.low }
       : null
   return { netCost, yearlyValue, years }
 }
 
+/**
+ * Average yearly pay across open programs that publish it, using the middle of
+ * each program's range. Each program counts once.
+ */
+export function averageYearlyEarnings(programs: VPP[]): { average: number; programCount: number } {
+  const midpoints = programs.flatMap((vpp) => {
+    const yearly = yearlyEarnings(vpp, exampleBattery(vpp).spec)
+    return yearly ? [(yearly.low + yearly.high) / 2] : []
+  })
+  const total = midpoints.reduce((sum, amount) => sum + amount, 0)
+  return {
+    average: midpoints.length ? Math.round(total / midpoints.length / 10) * 10 : 0,
+    programCount: midpoints.length,
+  }
+}
+
 export function formatMoney(range: MoneyRange): string {
+  if (range.low === 0 && range.high > 0) return `Up to $${range.high.toLocaleString('en-US')}`
   const low = `$${range.low.toLocaleString('en-US')}`
   return range.low === range.high ? low : `${low}–$${range.high.toLocaleString('en-US')}`
 }

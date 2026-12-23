@@ -36,8 +36,9 @@ export default function HomeInteractiveSection({ vpps, batteries }: HomeInteract
     // Shared fields
     zip: '',
     state: '',
-    hasSolar: false,
-    solarSize: 6,
+    // Median US home system: 7.7 kW in 2025 (Berkeley Lab). Nearest slider step.
+    hasSolar: true,
+    solarSize: 7.5,
     // Path A specific
     batteryBrand: 'Tesla Powerwall 3',
     batteryCapacity: 13.5,

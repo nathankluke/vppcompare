@@ -2,13 +2,14 @@
 // VPPCard Component
 // =============================================================================
 // Displays a single Virtual Power Plant program as a card.
-// All dollar amounts come from src/lib/earnings.ts.
+// All dollar amounts come from src/lib/earnings.ts. Money for buying a new
+// battery is only shown under "I Need a Battery", see BatteryPartnerCard.
 // =============================================================================
 
 import { VPP } from '@/types/vpp'
 import { BatterySpec } from '@/types/battery'
-import { formatMoney, REFERENCE_BATTERY, upfrontPayment, yearlyEarnings } from '@/lib/earnings'
-import { LastChecked, StatusBadge, WhoCanJoin } from './ProgramFacts'
+import { exampleBattery, formatMoney, yearlyEarnings } from '@/lib/earnings'
+import { LastChecked, StatusBadge, TimeLimit, WhoCanJoin } from './ProgramFacts'
 import FlexibilityRating from './FlexibilityRating'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
@@ -17,7 +18,7 @@ interface VPPCardProps {
   vpp: VPP
   isQualified?: boolean               // false = gray out the card
   disqualificationReasons?: string[]
-  battery?: BatterySpec               // The visitor's battery. Default: one Powerwall 3
+  battery?: BatterySpec               // The visitor's battery. Default: the program's example
   batteryLabel?: string
   state?: string                      // Some programs pay different rates by state
 }
@@ -26,12 +27,12 @@ export default function VPPCard({
   vpp,
   isQualified,
   disqualificationReasons,
-  battery = REFERENCE_BATTERY,
-  batteryLabel = 'one Powerwall 3',
+  battery,
+  batteryLabel,
   state,
 }: VPPCardProps) {
-  const yearly = yearlyEarnings(vpp, battery, state)
-  const upfront = upfrontPayment(vpp, battery, state)
+  const example = exampleBattery(vpp)
+  const yearly = yearlyEarnings(vpp, battery ?? example.spec, state)
 
   return (
     <div className={`bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden border border-slate-200
@@ -68,28 +69,19 @@ export default function VPPCard({
               <div className="flex items-center justify-between gap-4">
                 <span className="text-slate-500 text-sm">
                   Est. Yearly Earnings
-                  {yearly && <span className="text-xs text-slate-400 block">based on {batteryLabel}</span>}
+                  {yearly && <span className="text-xs text-slate-400 block">based on {batteryLabel ?? example.label}</span>}
                 </span>
                 {yearly ? (
-                  <span className="text-lg font-bold text-emerald-600 text-right">{formatMoney(yearly)}</span>
+                  <span className="text-lg font-bold text-emerald-600 text-right">{formatMoney(yearly)}{vpp.time_limit && '*'}</span>
                 ) : (
                   <span className="text-sm text-slate-500 text-right">
-                    {upfront ? 'None, paid upfront' : 'Not published'}
+                    {vpp.upfront ? 'No yearly payments' : 'Not published'}
                   </span>
                 )}
               </div>
             )}
 
-            {/* Upfront payment */}
-            {upfront && (
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 text-sm">
-                  Upfront Payment
-                  <span className="text-xs text-slate-400 block">new batteries only</span>
-                </span>
-                <span className="text-lg font-bold text-amber-600 text-right">{formatMoney(upfront)}</span>
-              </div>
-            )}
+            <TimeLimit vpp={vpp} />
 
             {/* What the customer pays */}
             {vpp.customer_cost && (

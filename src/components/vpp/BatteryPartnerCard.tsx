@@ -7,6 +7,7 @@
 
 import { Battery } from '@/types/battery'
 import { VPP } from '@/types/vpp'
+import { TimeLimit } from './ProgramFacts'
 import {
   estimatePayback,
   formatMoney,
@@ -23,6 +24,8 @@ interface BatteryPartnerCardProps {
   isRecommended: boolean
   /** Yearly bill savings from storing solar, from stateEnergyRates */
   yearlyBillSavings?: number
+  /** true = the visitor has solar, but we have no energy rates for the state */
+  billSavingsUnknown?: boolean
 }
 
 export default function BatteryPartnerCard({
@@ -31,6 +34,7 @@ export default function BatteryPartnerCard({
   state,
   isRecommended,
   yearlyBillSavings = 0,
+  billSavingsUnknown = false,
 }: BatteryPartnerCardProps) {
   const spec = specFromBattery(battery)
   const upfront = upfrontPayment(vpp, spec, state)
@@ -71,7 +75,10 @@ export default function BatteryPartnerCard({
         {upfront && (
           <div className="flex justify-between gap-3 text-purple-600">
             <span>Program Rebate</span>
-            <span className="font-medium text-right">-{formatMoney(upfront)}</span>
+            <span className="font-medium text-right">
+              {upfront.low > 0 && '-'}
+              {formatMoney(upfront)}
+            </span>
           </div>
         )}
 
@@ -89,12 +96,12 @@ export default function BatteryPartnerCard({
           <>
             <div className="flex justify-between gap-3">
               <span className="text-slate-500">Est. Payback</span>
-              <span className="font-bold text-slate-800 text-right">{formatYears(years)}</span>
+              <span className="font-bold text-slate-800 text-right">{formatYears(years)}{yearly && vpp.time_limit && '*'}</span>
             </div>
             {yearly && (
               <div className="flex justify-between gap-3 text-slate-500">
                 <span>VPP earnings</span>
-                <span className="text-right">{formatMoney(yearly)}/yr</span>
+                <span className="text-right">{formatMoney(yearly)}/yr{vpp.time_limit && '*'}</span>
               </div>
             )}
             {yearlyBillSavings > 0 && (
@@ -106,7 +113,7 @@ export default function BatteryPartnerCard({
             {yearly && yearlyBillSavings > 0 && (
               <div className="flex justify-between gap-3 font-medium text-slate-600">
                 <span>Total yearly value</span>
-                <span className="text-right">{formatMoney(yearlyValue)}/yr</span>
+                <span className="text-right">{formatMoney(yearlyValue)}/yr{vpp.time_limit && '*'}</span>
               </div>
             )}
           </>
@@ -119,6 +126,17 @@ export default function BatteryPartnerCard({
         )}
       </div>
 
+      {yearly && vpp.time_limit && (
+        <div className="mt-2">
+          <TimeLimit vpp={vpp} />
+          {years && <p className="text-xs text-slate-500">Payback assumes the pay continues.</p>}
+        </div>
+      )}
+      {billSavingsUnknown && (
+        <p className="text-xs text-slate-500 mt-2">
+          Solar bill savings come on top. We don’t have estimates for this state yet.
+        </p>
+      )}
       {battery.is_modular && (
         <p className="text-xs text-slate-400 mt-2">Modular — stackable for more capacity</p>
       )}

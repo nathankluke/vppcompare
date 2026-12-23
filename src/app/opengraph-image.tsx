@@ -6,6 +6,10 @@
 // =============================================================================
 
 import { ImageResponse } from 'next/og'
+import { programs } from '@/data/programs'
+import { batteries } from '@/data/batteries'
+import { openStates } from '@/lib/programs'
+import { BOLT_COLOR, BOLT_PATH, BOLT_VIEWBOX } from '@/components/ui/BoltLogo'
 
 export const runtime = 'edge'
 
@@ -14,6 +18,8 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 export default async function Image() {
+  const openPrograms = programs.filter((vpp) => vpp.status === 'open')
+
   return new ImageResponse(
     (
       <div
@@ -42,16 +48,15 @@ export default async function Image() {
               width: '64px',
               height: '64px',
               borderRadius: '16px',
-              background: '#3b82f6',
+              background: 'white',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '32px',
-              color: 'white',
-              fontWeight: 'bold',
             }}
           >
-            VPP
+            <svg width="48" height="48" viewBox={BOLT_VIEWBOX}>
+              <path d={BOLT_PATH} fill={BOLT_COLOR} />
+            </svg>
           </div>
           <span
             style={{
@@ -86,9 +91,9 @@ export default async function Image() {
           }}
         >
           {[
-            { label: 'VPP Programs', value: '12+' },
-            { label: 'States Covered', value: '10+' },
-            { label: 'Battery Brands', value: '6+' },
+            { label: 'Open Programs', value: String(openPrograms.length) },
+            { label: 'States & Territories', value: String(openStates(programs).size) },
+            { label: 'Batteries Compared', value: String(batteries.length) },
           ].map((stat) => (
             <div
               key={stat.label}

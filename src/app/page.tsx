@@ -22,6 +22,8 @@ import { batteries } from '@/data/batteries'
 import { openStates } from '@/lib/programs'
 
 export default function HomePage() {
+  const openPlaces = openStates(programs)
+  openPlaces.delete('PR') // Named separately in the hero
   const openPrograms = programs.filter((vpp) => vpp.status === 'open')
 
   return (
@@ -32,7 +34,7 @@ export default function HomePage() {
       {/* ================================================================
           SECTION 1: Hero
           ================================================================ */}
-      <HeroSection vppCount={openPrograms.length} stateCount={openStates(programs).size} />
+      <HeroSection vppCount={openPrograms.length} stateCount={openPlaces.size} />
 
       {/* ================================================================
           SECTION 2: Why VPPs Matter

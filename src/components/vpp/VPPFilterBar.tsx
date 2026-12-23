@@ -15,8 +15,8 @@
 
 import { useState, useMemo } from 'react'
 import { VPP } from '@/types/vpp'
-import { REFERENCE_BATTERY, upfrontPayment } from '@/lib/earnings'
 import { sortByValue } from '@/lib/programs'
+import { getStateName } from '@/lib/zipToState'
 import VPPCard from './VPPCard'
 import VPPTable from './VPPTable'
 import ViewToggle from '@/components/ui/ViewToggle'
@@ -43,7 +43,7 @@ export default function VPPFilterBar({ vpps }: VPPFilterBarProps) {
       vpp.states_available.forEach((state) => stateSet.add(state))
     })
     // Sort alphabetically and add "All States" at the front
-    return ['All States', ...Array.from(stateSet).sort()]
+    return ['All States', ...Array.from(stateSet).sort((a, b) => getStateName(a).localeCompare(getStateName(b)))]
   }, [vpps])
 
   // -------------------------------------------------------
@@ -63,12 +63,6 @@ export default function VPPFilterBar({ vpps }: VPPFilterBarProps) {
     // sortByValue gives best yearly pay first, with closed programs last
     result = sortByValue(result, undefined, selectedState)
     switch (sortBy) {
-      case 'upfront':
-        return result.sort(
-          (a, b) =>
-            (upfrontPayment(b, REFERENCE_BATTERY)?.high ?? 0) -
-            (upfrontPayment(a, REFERENCE_BATTERY)?.high ?? 0),
-        )
       case 'name':
         return result.sort((a, b) => a.name.localeCompare(b.name))
       case 'provider':
@@ -103,7 +97,7 @@ export default function VPPFilterBar({ vpps }: VPPFilterBarProps) {
             >
               {availableStates.map((state) => (
                 <option key={state} value={state}>
-                  {state}
+                  {getStateName(state)}
                 </option>
               ))}
             </select>
@@ -125,7 +119,6 @@ export default function VPPFilterBar({ vpps }: VPPFilterBarProps) {
                          text-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="yearly">Yearly Earnings (Highest)</option>
-              <option value="upfront">Upfront Payment (Highest)</option>
               <option value="name">Name (A-Z)</option>
               <option value="provider">Provider (A-Z)</option>
             </select>

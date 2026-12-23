@@ -47,8 +47,11 @@ export const metadata: Metadata = {
 
   // Icons
   icons: {
-    icon: '/favicon.svg',
-    apple: '/favicon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' }, // Safari and older browsers
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/apple-touch-icon.png',
   },
 
   // Canonical URL

@@ -89,7 +89,8 @@ export default function BuyerFilterForm({ setup, onSetupChange }: BuyerFilterFor
                 step={0.5}
                 value={setup.solarSize}
                 onChange={(e) => updateField('solarSize', Number(e.target.value))}
-                className="w-16 md:w-20 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                aria-label="Solar system size in kW"
+                className="w-28 md:w-36 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
               />
               <span className="text-xs font-bold text-emerald-700 whitespace-nowrap">{setup.solarSize} kW</span>
             </div>

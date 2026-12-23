@@ -177,6 +177,7 @@ function VPPWithBatteries({
           <p className="text-sm font-medium text-blue-700 mt-2">What you pay: {vpp.customer_cost}</p>
         )}
         {vpp.extra_note && <p className="text-xs text-slate-500 mt-2">{vpp.extra_note}</p>}
+        {vpp.buyer_note && <p className="text-xs text-slate-500 mt-2">{vpp.buyer_note}</p>}
         <div className="flex items-center gap-3 mt-3 flex-wrap">
           <FlexibilityRating rating={vpp.flexibility_rating} details={vpp.flexibility_details} />
           <a
@@ -217,6 +218,7 @@ function VPPWithBatteries({
                   state={userSetup.state}
                   isRecommended={isRecommended}
                   yearlyBillSavings={savings?.annualSavings ?? 0}
+                  billSavingsUnknown={userSetup.hasSolar && userSetup.state !== '' && !savings}
                 />
               )
             })}

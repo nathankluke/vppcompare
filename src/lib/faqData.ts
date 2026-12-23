@@ -5,6 +5,14 @@
 // Used by the FAQSection component on the homepage.
 // =============================================================================
 
+import { programs } from '@/data/programs'
+import { averageYearlyEarnings } from './earnings'
+import { openStates } from './programs'
+import { getStateName } from './zipToState'
+
+const { average, programCount } = averageYearlyEarnings(programs)
+const stateNames = [...openStates(programs)].map(getStateName).sort()
+
 export interface FAQItem {
   question: string
   answer: string
@@ -19,7 +27,7 @@ export const faqItems: FAQItem[] = [
   {
     question: 'How much money can I earn from a VPP?',
     answer:
-      'Most programs with published rates pay roughly $100 to $1,000 per year for one Powerwall 3. For example, ConnectedSolutions in Massachusetts works out to about $800–$1,000, SMUD in Sacramento pays $440, and Xcel Energy in Colorado pays $100. Some programs also pay a large one-time amount when you install a new battery. Your own earnings depend on your battery and how many events are called.',
+      `On average about $${average.toLocaleString('en-US')} a year, across the ${programCount} open programs that publish their pay. That is for one Powerwall 3, and programs range from under $100 to about $1,000. For example, ConnectedSolutions in Massachusetts works out to about $800–$1,000, SMUD in Sacramento pays $440, and Xcel Energy in Colorado pays $100 for five years. Some programs also pay a one-time amount when you install a new battery. Your own earnings depend on your battery and how many events are called.`,
   },
   {
     question: 'Do I need a specific battery to join a VPP?',
@@ -49,7 +57,7 @@ export const faqItems: FAQItem[] = [
   {
     question: 'Which states have VPP programs?',
     answer:
-      'VPP programs are expanding rapidly across the US. Currently, states like California, Texas, Colorado, Connecticut, Massachusetts, Rhode Island, New Hampshire, Vermont, and others have active programs. Use our US Map page to see which programs are available in your state.',
+      `We list open programs in ${stateNames.length} places: ${stateNames.join(', ')}. Most are limited to one utility’s customers, so check who can join. Our US Map page shows the programs in each state.`,
   },
   {
     question: 'What is the best home battery to buy for a VPP?',

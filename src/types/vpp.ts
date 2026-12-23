@@ -6,7 +6,9 @@
 // so broken data can't go live.
 // =============================================================================
 
-/** A low–high dollar range. low === high means one exact figure. */
+import type { BatterySpec } from './battery'
+
+/** A low–high dollar range. low === high is one exact figure, low 0 means "up to". */
 export interface MoneyRange {
   low: number
   high: number
@@ -21,13 +23,24 @@ export interface MoneyRange {
 export type Payment =
   /** Fixed amount per household, e.g. "$100 per year". */
   | { basis: 'flat'; amount: number }
+  /** Range per household, e.g. "up to $720 per year" is low 0, high 720. */
+  | { basis: 'flat_range'; low: number; high: number }
   /** Amount per enrolled battery, e.g. "$440 per Powerwall". */
   | { basis: 'per_battery'; low: number; high: number; max_batteries?: number; cap?: number }
   /**
    * Amount per kW of rated power. Tiers apply in order, e.g. "$515/kW for the
    * first 11.5 kW, then $220/kW up to 23 kW". No up_to_kw means no kW limit.
    */
-  | { basis: 'rated_kw'; tiers: { rate: number; up_to_kw?: number }[]; cap?: number }
+  | {
+      basis: 'rated_kw'
+      tiers: { rate: number; up_to_kw?: number }[]
+      max_per_battery?: number
+      cap?: number
+    }
+  /** Fixed amount that depends on the power of a single battery. */
+  | { basis: 'flat_by_kw'; threshold_kw: number; below: number; at_or_above: number }
+  /** Amount per kWh of capacity. usable = count only the 80% above the reserve. */
+  | { basis: 'per_kwh'; rate: MoneyRange; usable?: boolean; max_per_battery?: number; cap?: number }
   /**
    * Amount per kW actually delivered, averaged over an event.
    * low = after the battery company's share, high = the utility's full rate.
@@ -37,6 +50,8 @@ export type Payment =
       rate: MoneyRange
       rate_by_state?: Record<string, MoneyRange>
       event_hours: number
+      max_per_battery?: number
+      cap?: number
     }
 
 export interface CompatibleBattery {
@@ -57,6 +72,8 @@ export interface VPP {
   states_available: string[] // 2-letter codes, e.g. ["CO"]
   territory: string // Who inside those states can join
   battery_brands_supported: string[]
+  /** true = we only confirmed the brands listed, others may work too */
+  brands_incomplete?: boolean
   solar_required: boolean
   battery_required: boolean
   /** install = the company supplies the battery, so there is nothing to buy */
@@ -68,10 +85,20 @@ export interface VPP {
   upfront: Payment | null
   /** Yearly pay. null = none, or not published. Never fill in a guess. */
   ongoing: Payment | null
+  /**
+   * Set this when pay or the program ends on a known date or after a fixed
+   * time. Adds an asterisk and this note wherever yearly pay is shown.
+   * extension = what we know about renewal, shown in parentheses.
+   */
+  time_limit?: { text: string; extension?: string }
   /** What the customer pays the program, if anything */
   customer_cost?: string
   /** Extra conditions or perks worth showing */
   extra_note?: string
+  /** Anything about money for a NEW battery. Only shown under "I Need a Battery". */
+  buyer_note?: string
+  /** Battery used for estimates when the program doesn't take a Powerwall 3 */
+  example_battery?: { label: string; spec: BatterySpec }
 
   flexibility_rating: 'low' | 'medium' | 'high'
   flexibility_details: string
@@ -96,6 +123,6 @@ export interface UserSetup {
   hasSolar: boolean
   solarSize: number // kW, only relevant if hasSolar
   batteryBrand: string // A label from OWNER_BATTERIES
-  batteryCapacity: number // kWh
+  batteryCapacity: number // kWh, one of that brand's sizes
   batterySizeRange: 'starter' | 'midrange' | 'fullsize' | 'maxcapacity'
 }

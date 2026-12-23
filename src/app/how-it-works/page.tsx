@@ -49,7 +49,7 @@ export default function HowItWorksPage() {
                 <p className="text-slate-500 leading-relaxed">
                   Visit our Compare page to see all Virtual Power Plant programs
                   currently available in the United States. Each listing includes the
-                  provider name, yearly earnings, upfront payment, supported battery
+                  provider name, yearly earnings, supported battery
                   brands, and which states the program operates in.
                 </p>
               </div>
@@ -67,7 +67,7 @@ export default function HowItWorksPage() {
                 <p className="text-slate-500 leading-relaxed">
                   Use the filter bar to narrow results by your state (e.g. CO,
                   CA, TX). Sort by yearly earnings to find the highest paying
-                  program, or by upfront payment if you are buying a new battery.
+                  program. Buying a new battery? Choose &quot;I Need a Battery&quot; on the home page.
                 </p>
               </div>
             </div>

@@ -11,7 +11,7 @@ import { programs } from '@/data/programs'
 
 export const metadata: Metadata = {
   title: 'Compare All VPP Programs',
-  description: 'Side-by-side comparison of every Virtual Power Plant program in the US. Filter by state, battery brand, yearly earnings, and upfront payment.',
+  description: 'Side-by-side comparison of every Virtual Power Plant program in the US. Filter by state, battery brand and yearly earnings.',
   alternates: { canonical: '/compare' },
 }
 

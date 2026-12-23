@@ -50,3 +50,15 @@ export function LastChecked({ vpp }: { vpp: VPP }) {
     </p>
   )
 }
+
+/** Footnote for the asterisk next to pay that ends at a known time. */
+export function TimeLimit({ vpp }: { vpp: VPP }) {
+  if (!vpp.time_limit) return null
+  const { text, extension } = vpp.time_limit
+  return (
+    <p className="text-xs text-amber-800">
+      * {text}
+      {extension && ` (${extension})`}.
+    </p>
+  )
+}
