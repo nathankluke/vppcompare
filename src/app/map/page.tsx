@@ -6,6 +6,7 @@
 // =============================================================================
 
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { programs } from '@/data/programs'
 import MapPageClient from '@/components/map/MapPageClient'
 
@@ -33,6 +34,12 @@ export default function MapPage() {
 
       {/* Interactive Map + State Results */}
       <MapPageClient vpps={programs} />
+
+      <p className="text-center pb-12">
+        <Link href="/states" className="text-blue-800 underline font-medium">
+          See all programs as a list by state
+        </Link>
+      </p>
     </div>
   )
 }

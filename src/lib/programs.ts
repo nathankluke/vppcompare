@@ -4,7 +4,7 @@
 
 import type { BatterySpec } from '../types/battery'
 import type { VPP } from '../types/vpp'
-import { exampleBattery, upfrontPayment, yearlyEarnings } from './earnings'
+import { exampleBattery, upfrontPayment, yearlyEarnings } from './earnings.ts'
 
 const STATUS_ORDER = { open: 0, coming_soon: 1, closed: 2 } as const
 

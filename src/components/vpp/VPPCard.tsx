@@ -132,7 +132,13 @@ export default function VPPCard({
 
       {/* ---- Card Footer: Action Button ---- */}
       <div className="px-6 pb-5">
-        <Link href={vpp.website_url} target="_blank" rel="noopener noreferrer">
+        <Link
+          href={vpp.website_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-umami-event="learn-more"
+          data-umami-event-program={vpp.id}
+        >
           <Button variant="primary" size="md" className="w-full">
             Learn More
           </Button>

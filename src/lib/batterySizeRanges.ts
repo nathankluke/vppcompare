@@ -33,7 +33,7 @@ export const BATTERY_SIZE_RANGES = [
   {
     key: 'fullsize' as const,
     label: 'Full-Size',
-    range: '13–14 kWh',
+    range: '13–15 kWh',
     minKwh: 12.1,
     maxKwh: 15,
     description: 'Most VPP-compatible. Best overall value.',

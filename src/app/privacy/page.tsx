@@ -75,7 +75,6 @@ export default function PrivacyPolicyPage() {
               <li>Browser type</li>
               <li>Referring website</li>
               <li>Usage data (pages visited, time on site)</li>
-              <li>Cookies and similar tracking technologies</li>
             </ul>
           </section>
 
@@ -120,14 +119,15 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-2xl font-bold text-slate-800 mb-3">
               4. Cookies &amp; Tracking
             </h2>
-            <p className="mb-2">We use cookies to:</p>
-            <ul className="list-disc list-inside space-y-1 ml-2">
-              <li>Improve user experience</li>
-              <li>Measure website performance</li>
-              <li>Understand how visitors use our tools</li>
-            </ul>
+            <p>
+              This website does not set cookies. We use cookie-free analytics to
+              count page visits and a few actions, such as switching between tools
+              or opening a program&apos;s website. When you search by zip code, we
+              count your state, not your zip code.
+            </p>
             <p className="mt-3">
-              You can manage cookies through your browser settings.
+              Cookies are delicious, but they belong in the kitchen, not on our
+              website.
             </p>
           </section>
 

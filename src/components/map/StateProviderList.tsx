@@ -5,7 +5,9 @@
 // if there are no VPPs in that state.
 // =============================================================================
 
+import Link from 'next/link'
 import { VPP } from '@/types/vpp'
+import { stateSlug } from '@/lib/statePages'
 import VPPCard from '@/components/vpp/VPPCard'
 
 interface StateProviderListProps {
@@ -32,9 +34,14 @@ export default function StateProviderList({ stateName, stateCode, vpps }: StateP
 
   return (
     <div>
-      <h3 className="text-2xl font-bold text-slate-800 mb-6">
-        VPP Programs in {stateName}
-      </h3>
+      <div className="flex flex-wrap items-baseline justify-between gap-3 mb-6">
+        <h3 className="text-2xl font-bold text-slate-800">VPP Programs in {stateName}</h3>
+        {vpps.some((vpp) => vpp.status !== 'closed') && (
+          <Link href={`/states/${stateSlug(stateCode)}`} className="text-blue-800 underline text-sm">
+            Open the {stateName} page
+          </Link>
+        )}
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {vpps.map((vpp) => (
           <VPPCard key={vpp.id} vpp={vpp} state={stateCode} />

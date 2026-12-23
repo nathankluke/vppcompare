@@ -182,6 +182,8 @@ function VPPWithBatteries({
           <FlexibilityRating rating={vpp.flexibility_rating} details={vpp.flexibility_details} />
           <a
             href={vpp.website_url}
+            data-umami-event="learn-more"
+            data-umami-event-program={vpp.id}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm font-medium text-blue-700 underline"

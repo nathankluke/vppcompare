@@ -9,4 +9,4 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://vppcompare.com/sitemap.xml
+Sitemap: https://www.vppcompare.com/sitemap.xml

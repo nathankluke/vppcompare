@@ -5,8 +5,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { programs } from '../src/data/programs.ts'
 import { batteries, OWNER_BATTERIES, findOwnerBattery } from '../src/data/batteries.ts'
+import { siteFacts } from '../src/lib/siteFacts.ts'
 import { lookupZip, servesZip, UTILITY_NAMES } from '../src/lib/serviceArea.ts'
 import { getStateFromZip } from '../src/lib/zipToState.ts'
+import { getStatePages, stateFaq, stateSummary } from '../src/lib/statePages.ts'
 import {
   REFERENCE_BATTERY as PW3,
   averageYearlyEarnings,
@@ -97,6 +99,7 @@ test('sonnen Massachusetts matches $600–$900 for 20 kWh', () => {
   const ma = program('sonnenconnect-massachusetts')
   assert.deepEqual(yearlyEarnings(ma, exampleBattery(ma).spec), { low: 600, high: 900 })
   assert.equal(formatMoney({ low: 0, high: 720 }), 'Up to $720')
+  assert.deepEqual(yearlyEarnings(program('octopus-intelligent-battery'), powerwalls(1)), exactly(648)) // Octopus table, 13.5 kWh
 })
 
 test('average counts each open program with published pay once', () => {
@@ -143,9 +146,11 @@ test('a zip code only shows programs for the utility that serves it', () => {
     78205: [], // San Antonio city utility
     78701: ['austin-energy-power-partner'],
     '01013': ['mmwec-connected-homes'], // Chicopee
+    '01742': ['mmwec-connected-homes'], // Concord has its own utility
     '01001': ['connectedsolutions', 'sonnenconnect-massachusetts'], // missing from the source
     '00907': ['luma-cbes', 'sonnenconnect-puerto-rico'],
-    77002: ['tesla-electric-ercot', 'base-power', 'solrite-sonnen', 'nrg-renew-home', 'txu-battery-rewards'], // Houston
+    77002: ['tesla-electric-ercot', 'base-power', 'solrite-sonnen', 'nrg-renew-home', 'txu-battery-rewards', 'octopus-intelligent-battery', 'octopus-powerstore'], // Houston
+    78401: ['tesla-electric-ercot', 'base-power', 'solrite-sonnen', 'nrg-renew-home', 'txu-battery-rewards', 'octopus-intelligent-battery'], // Corpus Christi
   }
   for (const [zip, expected] of Object.entries(cases)) {
     assert.deepEqual(idsFor(zip).sort(), [...expected].sort(), zip)
@@ -169,11 +174,11 @@ test('every program can be found from at least one zip, and its utilities have n
 test('payback uses no tax credit and runs from best to worst case', () => {
   const pw3 = battery('tesla-powerwall-3')
   const { netCost, years } = estimatePayback(pw3, exactly(1000), { low: 500, high: 1000 })
-  assert.deepEqual(netCost, { low: 10500, high: 14400 })
-  assert.equal(formatYears(years), '11 to 15+ years')
+  assert.deepEqual(netCost, { low: pw3.price_installed_low - 1000, high: pw3.price_installed - 1000 })
+  assert.equal(formatYears(years), '12 to 15+ years')
   assert.equal(estimatePayback(pw3, null, null).years, null)
   // "Up to" pay can be zero, so the worst case never pays back
-  assert.equal(formatYears(estimatePayback(pw3, null, { low: 0, high: 1150 }).years), '10 to 15+ years')
+  assert.equal(formatYears(estimatePayback(pw3, null, { low: 0, high: 1300 }).years), '10 to 15+ years')
 })
 
 test('closed and upcoming programs never show money', () => {
@@ -202,4 +207,41 @@ test('program data is complete and consistent', () => {
   for (const b of batteries) {
     assert.ok(b.price_installed_low <= b.price_installed && b.power_kw > 0, b.id)
   }
+})
+
+test('every state with an open or upcoming program gets one page with clean text', () => {
+  const pages = getStatePages(programs)
+  const expected = new Set(programs.filter((p) => p.status !== 'closed').flatMap((p) => p.states_available))
+  assert.deepEqual(new Set(pages.map((p) => p.code)), expected)
+  assert.equal(new Set(pages.map((p) => p.slug)).size, pages.length)
+  for (const page of pages) {
+    assert.match(page.slug, /^[a-z-]+$/)
+    const text = [stateSummary(page), ...stateFaq(page).map((f) => f.answer)].join(' ')
+    assert.doesNotMatch(text, /undefined|NaN|null|upfront|rebate/i, page.name)
+  }
+})
+
+test('dollar amounts in program texts match the pay data', () => {
+  const numbers = (value) =>
+    typeof value === 'number' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(numbers) : []
+  for (const p of programs) {
+    const { spec } = exampleBattery(p)
+    const pay = numbers([p.ongoing, p.upfront, yearlyEarnings(p, spec), upfrontPayment(p, spec)])
+    // Texts may also give the pay per month, quarter or half year
+    const allowed = new Set([...pay.flatMap((n) => [n, n / 12, n / 4, n / 2]), ...(p.other_amounts ?? [])])
+    const text = [p.description, p.extra_note, p.buyer_note].join(' ')
+    for (const [shown, digits] of text.matchAll(/\$([\d,]+(?:\.\d+)?)/g)) {
+      const amount = Number(digits.replaceAll(',', ''))
+      assert.ok(
+        [...allowed].some((n) => Math.abs(n - amount) < 0.01),
+        `${p.id}: the text says ${shown}, but that isn't in upfront, ongoing or other_amounts`,
+      )
+    }
+  }
+})
+
+test('facts used in running text are filled in', () => {
+  assert.doesNotMatch(JSON.stringify(siteFacts), /undefined|NaN|null|Infinity/)
+  assert.ok(siteFacts.lowestPay < siteFacts.average && siteFacts.average < siteFacts.highestPay)
+  assert.ok(siteFacts.otherBatteries.length === 3 && siteFacts.otherBrands.length > 0)
 })

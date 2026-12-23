@@ -7,6 +7,7 @@
 //   - FAQPage schema (FAQ rich results in Google)
 // =============================================================================
 
+import { SITE_URL } from '@/lib/site'
 import { faqItems } from '@/lib/faqData'
 
 // Organization + WebSite schema
@@ -15,8 +16,8 @@ const organizationSchema = {
   '@type': 'Organization',
   name: 'VPPcompare',
   legalName: 'VPPcompare LLC',
-  url: 'https://vppcompare.com',
-  logo: 'https://vppcompare.com/favicon.svg',
+  url: SITE_URL,
+  logo: `${SITE_URL}/apple-touch-icon.png`,
   description:
     'Independent comparison tool for Virtual Power Plant programs across the United States.',
   foundingLocation: {
@@ -39,14 +40,9 @@ const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'VPPcompare',
-  url: 'https://vppcompare.com',
+  url: SITE_URL,
   description:
     'Compare Virtual Power Plant programs, battery compatibility, and earnings across the US.',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: 'https://vppcompare.com/compare?q={search_term_string}',
-    'query-input': 'required name=search_term_string',
-  },
 }
 
 // FAQ schema — generated from the same data as the FAQ section
