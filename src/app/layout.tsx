@@ -29,8 +29,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   // Core
   title: {
-    default: 'VPPCompare — Compare Virtual Power Plant Programs in the USA',
-    template: '%s | VPPCompare',
+    default: 'VPPcompare — Compare Virtual Power Plant Programs in the USA',
+    template: '%s | VPPcompare',
   },
   description:
     'Find and compare the best Virtual Power Plant programs across the United States. Compare VPP earnings, upfront payments, battery compatibility, and calculate your ROI.',
@@ -65,8 +65,8 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: 'https://vppcompare.com',
-    siteName: 'VPPCompare',
-    title: 'VPPCompare — Compare Virtual Power Plant Programs in the USA',
+    siteName: 'VPPcompare',
+    title: 'VPPcompare — Compare Virtual Power Plant Programs in the USA',
     description:
       'Compare VPP earnings, incentives, and battery compatibility across the US. Find out how much your home battery can earn you.',
     images: [
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'VPPCompare — Compare Virtual Power Plant Programs',
+        alt: 'VPPcompare — Compare Virtual Power Plant Programs',
       },
     ],
   },
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
   // Twitter Card — how it looks when shared on X/Twitter
   twitter: {
     card: 'summary_large_image',
-    title: 'VPPCompare — Compare Virtual Power Plant Programs in the USA',
+    title: 'VPPcompare — Compare Virtual Power Plant Programs in the USA',
     description:
       'Compare VPP earnings, incentives, and battery compatibility across the US. Find out how much your home battery can earn you.',
     images: ['/og-image.png'],

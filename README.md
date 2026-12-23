@@ -1,4 +1,4 @@
-# VPPCompare
+# VPPcompare
 
 Compares Virtual Power Plant programs for US homeowners. Next.js, hosted on Vercel.
 
@@ -10,6 +10,7 @@ All data lives in this repo. There is no database.
 |---|---|
 | Programs, payments, status | `src/data/programs.ts` |
 | Battery prices and specs | `src/data/batteries.ts` |
+| Which utilities serve a zip code | `scripts/build-zip-utilities.py` (instructions inside) |
 | Electricity rates by state | `src/lib/stateEnergyRates.ts` |
 | Earnings and payback maths | `src/lib/earnings.ts` |
 

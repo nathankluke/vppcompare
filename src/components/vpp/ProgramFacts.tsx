@@ -56,7 +56,7 @@ export function TimeLimit({ vpp }: { vpp: VPP }) {
   if (!vpp.time_limit) return null
   const { text, extension } = vpp.time_limit
   return (
-    <p className="text-xs text-amber-800">
+    <p className="text-xs text-slate-500">
       * {text}
       {extension && ` (${extension})`}.
     </p>

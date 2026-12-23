@@ -26,7 +26,8 @@ export default function HomeFilterForm({ setup, onSetupChange }: HomeFilterFormP
 
     // If zip changed, auto-resolve the state
     if (field === 'zip' && typeof value === 'string') {
-      newSetup.state = getStateFromZip(value)
+      // A full zip is needed to know the utility
+      newSetup.state = value.length === 5 ? getStateFromZip(value) : ''
     }
 
     // A new brand comes in different sizes, so move to its closest one
@@ -58,6 +59,7 @@ export default function HomeFilterForm({ setup, onSetupChange }: HomeFilterFormP
           <input
             id="zip"
             type="text"
+            inputMode="numeric"
             maxLength={5}
             placeholder="e.g. 80202"
             value={setup.zip}
@@ -73,7 +75,7 @@ export default function HomeFilterForm({ setup, onSetupChange }: HomeFilterFormP
             {stateName && (
               <p className="text-xs text-emerald-600 font-medium">{stateName}</p>
             )}
-            {setup.zip.length >= 3 && !setup.state && (
+            {setup.zip.length === 5 && !setup.state && (
               <p className="text-xs text-red-500">Not recognized</p>
             )}
           </div>

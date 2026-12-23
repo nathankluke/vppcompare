@@ -17,7 +17,7 @@ export default function Footer() {
 
           {/* Tagline */}
           <div className="text-center md:text-left">
-            <p className="text-white font-bold text-lg">VPPCompare</p>
+            <p className="text-white font-bold text-lg">VPPcompare</p>
             <p className="text-sm text-slate-400 mt-1">
               Compare Virtual Power Plants in the USA
             </p>
@@ -63,7 +63,7 @@ export default function Footer() {
 
         {/* ---- Bottom Row: Copyright ---- */}
         <div className="text-center text-sm text-slate-400">
-          <p>&copy; 2026 VPPCompare.com. All rights reserved.</p>
+          <p>&copy; 2026 VPPcompare.com. All rights reserved.</p>
           <p className="mt-1">
             Helping you find the best Virtual Power Plant programs.
           </p>

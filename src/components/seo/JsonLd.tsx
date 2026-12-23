@@ -38,7 +38,7 @@ const organizationSchema = {
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'VPPCompare',
+  name: 'VPPcompare',
   url: 'https://vppcompare.com',
   description:
     'Compare Virtual Power Plant programs, battery compatibility, and earnings across the US.',

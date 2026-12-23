@@ -71,6 +71,13 @@ export interface VPP {
 
   states_available: string[] // 2-letter codes, e.g. ["CO"]
   territory: string // Who inside those states can join
+  /**
+   * Where inside those states the program works, used to match zip codes.
+   * utilities = EIA utility numbers, see UTILITY_NAMES in src/lib/serviceArea.ts
+   * zips / except_zips = full zips or 3-digit prefixes, for areas that don't
+   * follow a utility's borders
+   */
+  service_area: 'statewide' | { utilities?: number[]; zips?: string[]; except_zips?: string[] }
   battery_brands_supported: string[]
   /** true = we only confirmed the brands listed, others may work too */
   brands_incomplete?: boolean

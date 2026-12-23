@@ -128,8 +128,6 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
 
   // No VPPs in this state for existing battery owners
   if (stateVPPs.length === 0) {
-    const stateName = getStateName(userSetup.state)
-
     // Check if there are buyer-only programs available for this state
     const buyerOnlyVPPs = vpps.filter(
       (vpp) => vpp.buyer_only && vpp.states_available.includes(userSetup.state)
@@ -140,7 +138,7 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
       <div className="text-center py-12">
         <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl font-bold">--</div>
         <h3 className="text-xl font-bold text-slate-700 mb-2">
-          No VPP programs for existing battery owners in {stateName}
+          No VPP programs for existing battery owners in {userSetup.zip}
           {hasBuyerPrograms && ' — but options are available for new systems'}
         </h3>
         <p className="text-slate-500 max-w-md mx-auto">
@@ -149,7 +147,7 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
               There {buyerOnlyVPPs.length === 1 ? 'is' : 'are'}{' '}
               <strong>{buyerOnlyVPPs.length}</strong> VPP{' '}
               {buyerOnlyVPPs.length === 1 ? 'program' : 'programs'} in{' '}
-              {stateName} for customers installing a new battery system.{' '}
+              your area for customers installing a new battery system.{' '}
               {onSwitchToBuyer ? (
                 <button
                   onClick={onSwitchToBuyer}
@@ -190,7 +188,7 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
     <div>
       <p className="text-sm text-slate-600 mb-6 text-center">
         Showing <strong>{sortedVPPs.length}</strong> VPP program{sortedVPPs.length !== 1 ? 's' : ''}{' '}
-        available in <strong>{stateName}</strong>
+        for <strong>{userSetup.zip}</strong> ({stateName})
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -218,7 +216,7 @@ export default function HomeVPPResults({ vpps, userSetup, onSwitchToBuyer }: Hom
         <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg text-center">
           <p className="text-sm text-blue-800">
             <strong>{buyerOnlyInState.length} additional VPP {buyerOnlyInState.length === 1 ? 'program is' : 'programs are'}</strong>{' '}
-            available in {stateName} for customers installing a new battery system.{' '}
+            available in your area for customers installing a new battery system.{' '}
             {onSwitchToBuyer ? (
               <button
                 onClick={onSwitchToBuyer}

@@ -36,12 +36,9 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
 
           {/* ---- Logo / Site Name ---- */}
-          <Link href="/" className="flex items-center space-x-2.5">
-            {/* White tile so the orange bolt stands out on the blue bar */}
-            <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white shadow-sm">
-              <BoltLogo className="w-7 h-7" />
-            </span>
-            <span className="text-xl font-bold tracking-tight">VPPCompare</span>
+          <Link href="/" className="flex items-center space-x-1.5">
+            <BoltLogo className="w-8 h-8" />
+            <span className="text-xl font-bold tracking-tight">VPPcompare</span>
           </Link>
 
           {/* ---- Desktop Navigation Links (hidden on mobile) ---- */}

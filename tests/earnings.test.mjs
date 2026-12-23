@@ -1,9 +1,12 @@
 // Checks the earnings maths against figures the programs publish themselves.
 // Run with: npm test
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { programs } from '../src/data/programs.ts'
 import { batteries, OWNER_BATTERIES, findOwnerBattery } from '../src/data/batteries.ts'
+import { lookupZip, servesZip, UTILITY_NAMES } from '../src/lib/serviceArea.ts'
+import { getStateFromZip } from '../src/lib/zipToState.ts'
 import {
   REFERENCE_BATTERY as PW3,
   averageYearlyEarnings,
@@ -114,6 +117,52 @@ test('new-battery money is only described in buyer_note', () => {
   for (const p of programs) {
     const shownToEveryone = [p.description, p.extra_note, p.status_note, p.flexibility_details, p.territory].join(' ')
     assert.doesNotMatch(shownToEveryone, /upfront|rebate/i, p.id)
+  }
+})
+
+const zipData = JSON.parse(readFileSync(new URL('../src/data/zipUtilities.json', import.meta.url)))
+const idsFor = (zip) => {
+  const state = getStateFromZip(zip)
+  const lookup = lookupZip(zipData, zip, state)
+  return programs.filter((p) => servesZip(p, zip, state, lookup)).map((p) => p.id)
+}
+
+test('a zip code only shows programs for the utility that serves it', () => {
+  const statewideCA = ['sunrun-calready', 'haven-energy']
+  const cases = {
+    92127: ['tesla-california-elrp', 'sonnenconnect-california', 'sdcp-solar-battery-savings', ...statewideCA], // San Diego
+    92054: ['tesla-california-elrp', 'sonnenconnect-california', ...statewideCA], // Oceanside, not in SDCP
+    90012: statewideCA, // Los Angeles city utility
+    85701: ['tep-battery-rewards'], // Tucson
+    10001: ['coned-byob'], // Manhattan
+    11501: ['pseg-long-island'],
+    70112: ['entergy-new-orleans'],
+    84101: ['wattsmart-battery'],
+    96813: ['heco-byod-plus'],
+    96766: [], // Kauai
+    78205: [], // San Antonio city utility
+    78701: ['austin-energy-power-partner'],
+    '01013': ['mmwec-connected-homes'], // Chicopee
+    '01001': ['connectedsolutions', 'sonnenconnect-massachusetts'], // missing from the source
+    '00907': ['luma-cbes', 'sonnenconnect-puerto-rico'],
+    77002: ['tesla-electric-ercot', 'base-power', 'solrite-sonnen', 'nrg-renew-home', 'txu-battery-rewards'], // Houston
+  }
+  for (const [zip, expected] of Object.entries(cases)) {
+    assert.deepEqual(idsFor(zip).sort(), [...expected].sort(), zip)
+  }
+  for (const [zip, id] of [['95814', 'tesla-smud'], ['95125', 'sjce-peak-rewards'], ['94601', 'ava-smarthome-battery'], ['94105', 'tesla-california-elrp'], ['78130', 'tesla-gvec'], ['81611', 'holy-cross-power-flex'], ['80202', 'xcel-renewable-battery-connect'], ['19103', 'peco-flex-save']]) {
+    assert.ok(idsFor(zip).includes(id), `${zip} should include ${id}`)
+  }
+})
+
+test('every program can be found from at least one zip, and its utilities have names', () => {
+  const zips = Object.entries(zipData.zips).flatMap(([prefix, groups]) =>
+    Object.values(groups).flatMap((endings) => endings.split(' ').map((end) => prefix + end)),
+  )
+  const found = new Set([...zips, '00907', '77002'].flatMap(idsFor))
+  for (const p of programs) {
+    assert.ok(found.has(p.id), `${p.id} matches no zip`)
+    for (const id of p.service_area.utilities ?? []) assert.ok(id === 1 || UTILITY_NAMES[id], `${p.id}: ${id}`)
   }
 })
 

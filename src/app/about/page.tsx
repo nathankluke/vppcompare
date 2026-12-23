@@ -9,7 +9,7 @@ import Link from 'next/link'
 import Button from '@/components/ui/Button'
 
 export const metadata: Metadata = {
-  title: 'About VPPCompare',
+  title: 'About VPPcompare',
   description: 'VPPcompare is an independent, ad-free comparison tool that helps homeowners find and compare Virtual Power Plant programs across the United States.',
   alternates: { canonical: '/about' },
 }

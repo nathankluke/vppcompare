@@ -1,7 +1,7 @@
 // =============================================================================
 // Homepage — src/app/page.tsx
 // =============================================================================
-// The main landing page for VPPCompare. Structure:
+// The main landing page for VPPcompare. Structure:
 //   1. Hero — catchy headline + trust stats
 //   2. Why VPPs Matter — explains the importance (Octopus Energy-inspired)
 //   3. Ownership Toggle → Interactive form + filtered results (two paths)
