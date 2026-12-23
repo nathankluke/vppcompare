@@ -24,7 +24,13 @@ export default function Footer() {
           </div>
 
           {/* Footer Navigation Links */}
-          <div className="flex items-center space-x-6 text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
+            <Link
+              href="/states"
+              className="hover:text-white transition-colors duration-200"
+            >
+              Programs by State
+            </Link>
             <Link
               href="/about"
               className="hover:text-white transition-colors duration-200"

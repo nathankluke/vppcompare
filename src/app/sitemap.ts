@@ -1,71 +1,24 @@
 // =============================================================================
-// Sitemap — src/app/sitemap.ts
+// Sitemap — served at /sitemap.xml
 // =============================================================================
-// Generates sitemap.xml automatically for all pages.
-// Next.js App Router serves this at /sitemap.xml.
-// Submitted to Google Search Console, Bing, and other search engines.
+// Lists every page for search engines. Dates come from the program data, so
+// they only change when a program was really checked.
 // =============================================================================
 
 import { MetadataRoute } from 'next'
+import { programs } from '@/data/programs'
+import { SITE_URL } from '@/lib/site'
+import { getStatePages } from '@/lib/statePages'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://vppcompare.com'
-  const now = new Date()
+  const states = getStatePages(programs)
+  const newest = programs.map((p) => p.last_checked).sort().at(-1)
+  const dataPages = ['', '/compare', '/map', '/states']
+  const otherPages = ['/how-it-works', '/about', '/contact', '/privacy', '/terms', '/revenue-disclosure']
 
   return [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/compare`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/map`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/how-it-works`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/revenue-disclosure`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
+    ...dataPages.map((path) => ({ url: `${SITE_URL}${path}`, lastModified: newest })),
+    ...states.map((s) => ({ url: `${SITE_URL}/states/${s.slug}`, lastModified: s.lastChecked })),
+    ...otherPages.map((path) => ({ url: `${SITE_URL}${path}` })),
   ]
 }

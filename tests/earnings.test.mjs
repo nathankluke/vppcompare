@@ -7,6 +7,7 @@ import { programs } from '../src/data/programs.ts'
 import { batteries, OWNER_BATTERIES, findOwnerBattery } from '../src/data/batteries.ts'
 import { lookupZip, servesZip, UTILITY_NAMES } from '../src/lib/serviceArea.ts'
 import { getStateFromZip } from '../src/lib/zipToState.ts'
+import { getStatePages, stateFaq, stateSummary } from '../src/lib/statePages.ts'
 import {
   REFERENCE_BATTERY as PW3,
   averageYearlyEarnings,
@@ -201,5 +202,17 @@ test('program data is complete and consistent', () => {
   }
   for (const b of batteries) {
     assert.ok(b.price_installed_low <= b.price_installed && b.power_kw > 0, b.id)
+  }
+})
+
+test('every state with an open or upcoming program gets one page with clean text', () => {
+  const pages = getStatePages(programs)
+  const expected = new Set(programs.filter((p) => p.status !== 'closed').flatMap((p) => p.states_available))
+  assert.deepEqual(new Set(pages.map((p) => p.code)), expected)
+  assert.equal(new Set(pages.map((p) => p.slug)).size, pages.length)
+  for (const page of pages) {
+    assert.match(page.slug, /^[a-z-]+$/)
+    const text = [stateSummary(page), ...stateFaq(page).map((f) => f.answer)].join(' ')
+    assert.doesNotMatch(text, /undefined|NaN|null|upfront|rebate/i, page.name)
   }
 })

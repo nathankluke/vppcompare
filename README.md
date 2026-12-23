@@ -2,6 +2,8 @@
 
 Compares Virtual Power Plant programs for US homeowners. Next.js, hosted on Vercel.
 
+See [docs/STRUCTURE.md](docs/STRUCTURE.md) for a map of how everything fits together.
+
 ## Updating program data
 
 All data lives in this repo. There is no database.

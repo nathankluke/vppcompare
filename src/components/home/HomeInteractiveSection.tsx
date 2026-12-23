@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react'
 import { VPP, UserSetup, OwnershipMode } from '@/types/vpp'
 import { Battery } from '@/types/battery'
 import { lookupZip, servesZip, ZipUtilityData } from '@/lib/serviceArea'
+import { track } from '@/lib/track'
 import ServiceAreaNote from './ServiceAreaNote'
 import OwnershipToggle from './OwnershipToggle'
 import HomeFilterForm from './HomeFilterForm'
@@ -61,15 +62,26 @@ export default function HomeInteractiveSection({ vpps, batteries }: HomeInteract
   const { zip, state } = userSetup
   const lookup = state && zipData ? lookupZip(zipData, zip, state) : null
   const visibleVPPs = lookup ? vpps.filter((vpp) => servesZip(vpp, zip, state, lookup)) : vpps
+  // Count finished zip searches by state only, never the zip itself
+  const programCount = lookup ? visibleVPPs.length : null
+  useEffect(() => {
+    if (programCount !== null) track('zip-search', { state, programs: programCount })
+  }, [zip, state, programCount])
+
+  const switchMode = (next: OwnershipMode) => {
+    if (next !== mode) track('switch-mode', { mode: next })
+    setMode(next)
+  }
+
   const isLoading = state !== '' && !lookup
 
   const note = lookup && <ServiceAreaNote zip={zip} state={state} lookup={lookup} />
 
   return (
-    <section className="py-6 md:py-8 px-4 bg-slate-50">
+    <section id="check" className="scroll-mt-4 py-6 md:py-8 px-4 bg-slate-50">
       <div className="max-w-6xl mx-auto">
         {/* The toggle: "I have a battery" vs "I need a battery" */}
-        <OwnershipToggle mode={mode} onChange={setMode} />
+        <OwnershipToggle mode={mode} onChange={switchMode} />
 
         {/* PATH A: I already have a battery */}
         {mode === 'have-battery' && (
@@ -85,7 +97,7 @@ export default function HomeInteractiveSection({ vpps, batteries }: HomeInteract
               <HomeVPPResults
                 vpps={visibleVPPs}
                 userSetup={userSetup}
-                onSwitchToBuyer={() => setMode('buying-battery')}
+                onSwitchToBuyer={() => switchMode('buying-battery')}
               />
             )}
           </div>

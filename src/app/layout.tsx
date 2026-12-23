@@ -7,6 +7,7 @@
 // so the Navbar and Footer won't re-render when switching pages.
 // =============================================================================
 
+import { SITE_URL } from '@/lib/site'
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import Script from 'next/script'
@@ -55,7 +56,7 @@ export const metadata: Metadata = {
   },
 
   // Canonical URL
-  metadataBase: new URL('https://vppcompare.com'),
+  metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: '/',
   },
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://vppcompare.com',
+    url: SITE_URL,
     siteName: 'VPPcompare',
     title: 'VPPcompare — Compare Virtual Power Plant Programs in the USA',
     description:
