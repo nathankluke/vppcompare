@@ -74,6 +74,7 @@ flowchart TD
 | Which utilities serve a zip | `src/data/zipUtilities.json`, built by `scripts/build-zip-utilities.py` |
 | Electricity rates by state | `src/lib/stateEnergyRates.ts` |
 | Homepage questions and answers | `src/lib/faqData.ts` |
+| Light and dark mode colors | `src/app/globals.css` |
 
 ### What updates itself
 

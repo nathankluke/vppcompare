@@ -77,7 +77,7 @@ export default function BuyerFilterForm({ setup, onSetupChange }: BuyerFilterFor
                         ${setup.hasSolar ? 'bg-emerald-500' : 'bg-slate-300'}`}
           >
             <span
-              className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full
+              className={`absolute top-0.5 left-0.5 w-4 h-4 bg-pure-white rounded-full
                           shadow-sm transition-transform duration-200
                           ${setup.hasSolar ? 'translate-x-5' : 'translate-x-0'}`}
             />

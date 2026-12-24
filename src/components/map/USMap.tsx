@@ -60,9 +60,9 @@ function USMapComponent({ statesWithVPPs, selectedState, onStateClick }: USMapPr
     const stateCode = FIPS_TO_STATE[geo.id] || ''
     const isHovered = hoveredState === stateCode
 
-    let fill = isHovered ? '#cbd5e1' : '#e2e8f0' // slate (no VPP)
+    let fill = isHovered ? 'var(--map-none-hover)' : 'var(--map-none)' // slate (no VPP)
     if (statesWithVPPs.has(stateCode)) {
-      fill = selectedState === stateCode ? '#1e3a5f' : isHovered ? '#2563eb' : '#1e40af'
+      fill = selectedState === stateCode ? 'var(--map-selected)' : isHovered ? 'var(--map-has-hover)' : 'var(--map-has)'
     }
 
     return (
@@ -70,7 +70,7 @@ function USMapComponent({ statesWithVPPs, selectedState, onStateClick }: USMapPr
         key={geo.rsmKey}
         geography={geo}
         fill={fill}
-        stroke="#ffffff"
+        stroke="var(--map-line)"
         strokeWidth={0.5}
         style={{
           default: { outline: 'none' },

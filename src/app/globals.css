@@ -1,6 +1,65 @@
 @import "tailwindcss";
 
 /* =============================================================================
+   Light and Dark Mode
+   =============================================================================
+   Classes like bg-white or text-slate-800 use the variables below. In dark mode
+   the .dark block gives them other values, so components need no extra classes.
+   Using a new color? Add it to both lists, unless it looks right on dark as is.
+   bg-pure-white stays white in both modes (switch knobs, menu icon).
+   ============================================================================= */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --background-color-pure-white: #ffffff;
+  --background-color-white: var(--color-white);
+  --background-color-slate-50: var(--color-slate-50);
+  --background-color-slate-100: var(--color-slate-100);
+  --background-color-slate-200: var(--color-slate-200);
+  --background-color-slate-300: var(--color-slate-300);
+  --background-color-slate-800: var(--color-slate-800);
+  --background-color-blue-50: var(--color-blue-50);
+  --background-color-blue-100: var(--color-blue-100);
+  --background-color-emerald-50: var(--color-emerald-50);
+  --background-color-emerald-100: var(--color-emerald-100);
+  --background-color-amber-50: var(--color-amber-50);
+  --background-color-amber-100: var(--color-amber-100);
+  --background-color-red-50: var(--color-red-50);
+  --background-color-purple-100: var(--color-purple-100);
+  --background-color-green-100: var(--color-green-100);
+  --text-color-slate-800: var(--color-slate-800);
+  --text-color-slate-700: var(--color-slate-700);
+  --text-color-slate-600: var(--color-slate-600);
+  --text-color-slate-500: var(--color-slate-500);
+  --text-color-slate-400: var(--color-slate-400);
+  --text-color-blue-900: var(--color-blue-900);
+  --text-color-blue-800: var(--color-blue-800);
+  --text-color-blue-700: var(--color-blue-700);
+  --text-color-blue-600: var(--color-blue-600);
+  --text-color-emerald-600: var(--color-emerald-600);
+  --text-color-emerald-700: var(--color-emerald-700);
+  --text-color-amber-600: var(--color-amber-600);
+  --text-color-amber-700: var(--color-amber-700);
+  --text-color-amber-800: var(--color-amber-800);
+  --text-color-red-500: var(--color-red-500);
+  --text-color-red-700: var(--color-red-700);
+  --text-color-purple-600: var(--color-purple-600);
+  --text-color-purple-700: var(--color-purple-700);
+  --text-color-green-700: var(--color-green-700);
+  --border-color-slate-100: var(--color-slate-100);
+  --border-color-slate-200: var(--color-slate-200);
+  --border-color-slate-300: var(--color-slate-300);
+  --border-color-blue-800: var(--color-blue-800);
+  --border-color-blue-200: var(--color-blue-200);
+  --border-color-emerald-300: var(--color-emerald-300);
+  --border-color-emerald-400: var(--color-emerald-400);
+  --border-color-amber-200: var(--color-amber-200);
+  --border-color-amber-300: var(--color-amber-300);
+  --border-color-red-300: var(--color-red-300);
+}
+
+/* =============================================================================
    Custom CSS Variables for VPPcompare Brand
    =============================================================================
    These variables define the color palette used throughout the site.
@@ -16,6 +75,72 @@
   --color-background: #f8fafc;    /* Slate 50 — page background */
   --color-text: #0f172a;          /* Slate 900 — primary text */
   --color-text-muted: #64748b;    /* Slate 500 — secondary/muted text */
+
+  --map-has: #1e40af;
+  --map-has-hover: #2563eb;
+  --map-selected: #1e3a5f;
+  --map-none: #e2e8f0;
+  --map-none-hover: #cbd5e1;
+  --map-line: #ffffff;
+}
+
+.dark {
+  color-scheme: dark; /* dark form fields and scrollbars */
+  --color-background: #0f172a;
+  --color-text: #f1f5f9;
+  --color-text-muted: #a3b1c6;
+
+  --map-has: #3b82f6;
+  --map-has-hover: #60a5fa;
+  --map-selected: #bfdbfe;
+  --map-none: #334155;
+  --map-none-hover: #475569;
+  --map-line: #0f172a;
+
+  --background-color-white: #1e293b;
+  --background-color-slate-50: #0f172a;
+  --background-color-slate-100: #334155;
+  --background-color-slate-200: #475569;
+  --background-color-slate-300: #64748b;
+  --background-color-slate-800: #020617;
+  --background-color-blue-50: #172554;
+  --background-color-blue-100: #1e3a8a;
+  --background-color-emerald-50: #022c22;
+  --background-color-emerald-100: #064e3b;
+  --background-color-amber-50: #451a03;
+  --background-color-amber-100: #78350f;
+  --background-color-red-50: #450a0a;
+  --background-color-purple-100: #581c87;
+  --background-color-green-100: #14532d;
+  --text-color-slate-800: #f1f5f9;
+  --text-color-slate-700: #e2e8f0;
+  --text-color-slate-600: #cbd5e1;
+  --text-color-slate-500: #a3b1c6;
+  --text-color-slate-400: #a3b1c6;
+  --text-color-blue-900: #bfdbfe;
+  --text-color-blue-800: #93c5fd;
+  --text-color-blue-700: #93c5fd;
+  --text-color-blue-600: #93c5fd;
+  --text-color-emerald-600: #34d399;
+  --text-color-emerald-700: #6ee7b7;
+  --text-color-amber-600: #fbbf24;
+  --text-color-amber-700: #fcd34d;
+  --text-color-amber-800: #fde68a;
+  --text-color-red-500: #f87171;
+  --text-color-red-700: #fca5a5;
+  --text-color-purple-600: #d8b4fe;
+  --text-color-purple-700: #d8b4fe;
+  --text-color-green-700: #86efac;
+  --border-color-slate-100: #334155;
+  --border-color-slate-200: #334155;
+  --border-color-slate-300: #64748b;
+  --border-color-blue-800: #3b82f6;
+  --border-color-blue-200: #1e40af;
+  --border-color-emerald-300: #047857;
+  --border-color-emerald-400: #059669;
+  --border-color-amber-200: #92400e;
+  --border-color-amber-300: #92400e;
+  --border-color-red-300: #991b1b;
 }
 
 /* Custom range slider thumb styling */

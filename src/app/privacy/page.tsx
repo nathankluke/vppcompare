@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm text-slate-400">
-            Last updated: February 2026
+            Last updated: December 2026
           </p>
         </div>
 
@@ -123,7 +123,8 @@ export default function PrivacyPolicyPage() {
               This website does not set cookies. We use cookie-free analytics to
               count page visits and a few actions, such as switching between tools
               or opening a program&apos;s website. When you search by zip code, we
-              count your state, not your zip code.
+              count your state, not your zip code. If you use the dark mode
+              switch, your browser remembers it. We don&apos;t receive that choice.
             </p>
             <p className="mt-3">
               Cookies are delicious, but they belong in the kitchen, not on our
