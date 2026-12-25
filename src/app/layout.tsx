@@ -12,6 +12,7 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
+import { themeScript } from '@/lib/theme'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 
@@ -118,8 +119,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Applies a saved dark mode choice before the page is drawn */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Umami Analytics — cookie-free, privacy-friendly, GDPR-compliant */}
         {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
           <Script

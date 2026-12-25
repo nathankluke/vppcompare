@@ -41,11 +41,11 @@ export default function MapPageClient({ vpps }: MapPageClientProps) {
         {/* Legend */}
         <div className="flex items-center justify-center gap-6 mb-8">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded bg-blue-800" />
+            <div className="w-4 h-4 rounded bg-[var(--map-has)]" />
             <span className="text-sm text-slate-600">Has VPP Programs</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded bg-slate-200" />
+            <div className="w-4 h-4 rounded bg-[var(--map-none)]" />
             <span className="text-sm text-slate-600">No open programs yet</span>
           </div>
         </div>

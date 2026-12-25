@@ -27,7 +27,7 @@ export default function Toggle({ label, value, onChange }: ToggleProps) {
       >
         {/* The sliding circle */}
         <span
-          className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full
+          className={`absolute top-0.5 left-0.5 w-5 h-5 bg-pure-white rounded-full
                       shadow-md transition-transform duration-300
                       ${value ? 'translate-x-6' : 'translate-x-0'}`}
         />

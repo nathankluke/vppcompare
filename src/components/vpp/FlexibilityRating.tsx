@@ -57,7 +57,7 @@ export default function FlexibilityRating({ rating, details }: FlexibilityRating
       {details && (
         <button
           type="button"
-          className="ml-1 w-4 h-4 rounded-full bg-slate-200 text-slate-500 text-[10px] font-bold flex items-center justify-center hover:bg-slate-300 transition-colors cursor-pointer shrink-0"
+          className="ml-1 w-4 h-4 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold flex items-center justify-center hover:bg-slate-300 transition-colors cursor-pointer shrink-0"
           onMouseEnter={() => setShowTooltip(true)}
           onMouseLeave={() => setShowTooltip(false)}
           onClick={() => setShowTooltip(!showTooltip)}
